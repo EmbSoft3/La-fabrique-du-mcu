@@ -166,7 +166,7 @@
                         <td><span class="gray">.mk_<wbr>unprivileged_<wbr>bss_<wbr>memory</span></td>
                         <td>Variables non initialisées non privilégiées</td>
                         <td><span class="gray">SRAM1</span></td>
-                        <td>4</td>
+                        <td>5</td>
                         <td>RW / RW</td>
                         <td>Interdite</td>
                      </tr>
@@ -174,7 +174,7 @@
                         <td><span class="gray">.mk_<wbr>unprivileged_<wbr>data_<wbr>memory</span></td>
                         <td>Variables initialisées non privilégiées</td>
                         <td><span class="gray">SRAM1</span></td>
-                        <td>4</td>
+                        <td>5</td>
                         <td>RW / RW</td>
                         <td>Interdite</td>
                      </tr>
@@ -242,8 +242,8 @@
                      <tr>
                         <td><span class="gray">.mk_<wbr>privileged_<wbr>ro_<wbr>memory</span></td>
                         <td>Données privilégiées partagées en lecture</td>
-                        <td><span class="gray">SRAM2</span></td>
-                        <td>6</td>
+                        <td><span class="gray">DTCM<br>RAM</span></td>
+                        <td>4</td>
                         <td>RW / RO</td>
                         <td>Interdite</td>
                      </tr>
@@ -568,9 +568,9 @@
             <p>La figure ci-dessous présente une représentation visuelle de cette configuration : </p>
             <figure>
                <img src="../../images/rtos/rtos-mailbox-privileged.jpg"
-                  alt="transfert d’une tâche privilégiée vers une tâche non privilégiée.">
+                  alt="transfert d'une tâche privilégiée vers une tâche non privilégiée.">
                <figcaption>
-                  <span class="underline">Figure 1</span> : transfert d’une tâche privilégiée vers une tâche non
+                  <span class="underline">Figure 1</span> : transfert d'une tâche privilégiée vers une tâche non
                   privilégiée.
                </figcaption>
             </figure>
@@ -689,10 +689,10 @@
 
             <p>La figure ci-dessous présente une représentation visuelle de cette configuration : </p>
             <figure>
-               <img src="../../images/rtos/rtos-mailbox-privileged-1.jpg" alt="organisation mémoire d'un transfert non privilégié par
-                  boîte de messages.">
+               <img src="../../images/rtos/rtos-mailbox-privileged-1.jpg" alt="transfert d'une tâche non privilégiée vers une tâche
+                  privilégiée, boîte créée par la tâche privilégiée.">
                <figcaption>
-                  <span class="underline">Figure 2</span> : transfert d’une tâche non privilégiée vers une tâche
+                  <span class="underline">Figure 2</span> : transfert d'une tâche non privilégiée vers une tâche
                   privilégiée, boîte créée par la tâche privilégiée.
                </figcaption>
             </figure>
@@ -768,7 +768,7 @@
    <span class="multi-line-comment">/* La tâche privilégiée est plus prioritaire que la tâche */</span>
    <span class="multi-line-comment">/* non privilégiée. On attend quelques millisecondes pour s'assurer */</span>
    <span class="multi-line-comment">/* que la boite est initialisée. */</span>
-   <span class="multi-line-comment">/* Pour une application réelle, utilisez plutôt un objet de syncho. */</span>
+   <span class="multi-line-comment">/* Pour une application réelle, utilisez plutôt un objet de synchro. */</span>
    ( <span class="keyword">void</span> ) <span class="function">mk_task_sleep</span> ( <span class="number">10</span> );  
 
    <span class="multi-line-comment">/* Boucle pour toujours... */</span>
@@ -811,10 +811,10 @@
 
             <p>La figure ci-dessous présente une représentation visuelle de cette configuration : </p>
             <figure>
-               <img src="../../images/rtos/rtos-mailbox-unprivileged.jpg" alt="transfert d’une tâche non privilégiée vers une tâche
+               <img src="../../images/rtos/rtos-mailbox-unprivileged.jpg" alt="transfert d'une tâche non privilégiée vers une tâche
                   privilégiée, boîte créée par la tâche non privilégiée.">
                <figcaption>
-                  <span class="underline">Figure 3</span> : transfert d’une tâche non privilégiée vers une tâche
+                  <span class="underline">Figure 3</span> : transfert d'une tâche non privilégiée vers une tâche
                   privilégiée, boîte créée par la tâche non privilégiée.
                </figcaption>
             </figure>

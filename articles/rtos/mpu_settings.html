@@ -235,14 +235,14 @@
    <span class="multi-line-comment">/* Mapping de la section "bss" à l'adresse */</span>
    <span class="multi-line-comment">/* K_MK_PRIVILEGED_DATA_BASE_ADDR (0x20000000) */</span>
    <span class="function">.bss</span> 
-      <span class="define">K_MK_PRIVILEGED_DATA_BASE_ADDR</span> ( NOLOAD ) : ALIGN ( 4 )
+      <span class="define">K_MK_PRIVILEGED_DATA_BASE_ADDR</span> ( NOLOAD ) : ALIGN ( 8 )
    {
       <span class="multi-line-comment">/* Création d'un symbole contenant l'adresse de début */</span>
       <span class="multi-line-comment">/*  de la section BSS. */</span>
       K_BSS_START_ADDR = .;
 
       *( <span class="function">.bss</span>  )
-      . = ALIGN ( 4 ) ;
+      . = ALIGN ( 8 ) ;
 
       <span class="multi-line-comment">/* Création d'un symbole contenant l'adresse de fin */</span>
       <span class="multi-line-comment">/*  de la section BSS. */</span>
@@ -369,14 +369,14 @@
 
             <p>Le noyau exécute l'ensemble de son travail dans un contexte d'interruption. Il utilise donc la
                pile principale (<span class="bold-strong">MSP</span>). Les attributs de cette zone mémoire sont
-               dictés par la région 5 de la <span class="bold-strong">MPU</span>. </p>
+               dictés par la région 6 de la <span class="bold-strong">MPU</span>. </p>
             <br>
             <div class="warning">
                <p class="warning-logo">⚠️</p>
                <div class="warning-text ">
                   <p>Dans la situation où <span class="underline">l'adresse</span> ou <span class="underline">la
                         taille</span> de la pile <span class="bold-strong">g_mkMainStack</span> sont
-                     modifiées, les attributs de la région 5 doivent être reconfigurés en conséquence (adresse
+                     modifiées, les attributs de la région 6 doivent être reconfigurés en conséquence (adresse
                      <span class="bold-strong">K_STACK_BASE_ADDR</span>, taille
                      et alignement).
                   </p>
@@ -414,7 +414,7 @@
             <h2>8. Le partage des données</h2>
 
             <p>Le noyau <span class="bold-strong">Mk</span> déclare la plupart de ses données internes dans la section
-               <span class="bold-strong">.mk_<wbr>privileged_<wbr>ro_<wbr>memory</span> (région 6). Cette section est
+               <span class="bold-strong">.mk_<wbr>privileged_<wbr>ro_<wbr>memory</span> (région 4). Cette section est
                accessible en
                lecture/écriture
                aux tâches privilégiées mais seulement en lecture aux tâches non privilégiées.
@@ -461,7 +461,7 @@
                <li><span class="gray">✔</span>La zone non privilégiée doit rester contiguë pour que la fonction <span
                      class="bold-strong">mk_<wbr>memory_<wbr>isPrivilegedArea</span> fonctionne.</li>
                <li><span class="gray">✔</span>La taille ou l'adresse de la pile principale ne peuvent pas être modifiées
-                  sans reconfigurer la région 5.</li>
+                  sans reconfigurer la région 6.</li>
             </ul>
 
 
