@@ -8,113 +8,234 @@
 		content="La vocation de la Fabrique du MCU est de partager des projets électroniques sur les microcontrôleurs et les systèmes temps réel (RTOS).">
 	<title>La Fabrique du MCU</title>
 	<link rel="icon" type="image/png" href="./favicon.png">
-	<link rel="preload" href="assets/fonts/NotoColorEmoji-Regular.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="canonical" href="https://lafabriquedumcu.com">
-	<link href="assets/css/style.css" rel="stylesheet">
-	<link href="assets/css/template.css" rel="stylesheet">
-	<link href="assets/css/index.css" rel="stylesheet">
 	<link href="assets/css/fonts.css" rel="stylesheet">
+	<link href="assets/css/home.css" rel="stylesheet">
 </head>
 
 <body>
-	<header>
-		<div>
-			<a href="index.html"><span>✔ </span>La Fabrique du MCU</a>
-		</div>
-		<div class="onglet">
-			<nav>
-				<a href="articles/rtos/index.html">MK</a>
+	<a class="skip-link" href="#contenu">Aller au contenu</a>
+
+	<header class="site-header">
+		<div class="wrap">
+			<a class="logo" href="index.html">
+				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+					aria-hidden="true">
+					<rect x="6" y="6" width="12" height="12" rx="1" />
+					<path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+				</svg>
+				La Fabrique du MCU
+			</a>
+			<nav class="site-nav" aria-label="Navigation principale">
+				<a href="articles/mcu/index.html">Microcontrôleurs</a>
+				<a href="articles/rtos/index.html">RTOS</a>
+				<a href="articles/electronique/index.html">Électronique</a>
+				<a href="articles/code-externe/index.html">Loader</a>
 				<a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
 				<a href="articles/contact/contact.html">Contact</a>
-				<a href="articles/rtos/api.html"> 🔍</a>
+				<a class="search-link" href="articles/rtos/api.html" aria-label="Rechercher dans la documentation">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+						aria-hidden="true">
+						<circle cx="11" cy="11" r="7" />
+						<path d="M20 20l-4-4" />
+					</svg>
+				</a>
 			</nav>
 		</div>
 	</header>
 
-	<main>
-		<!-- Préambule du site -->
-		<section class="preambule">
-			<div>
-				<p>
-					Bienvenue à la <strong>Fabrique du MCU !</strong>
-				</p>
-				<br>
-				<p>
-					Je suis <span class="bold">EmbSoft3 😎</span> et vous êtes sur mon
-					site dédié à l'informatique et à l'électronique. J'ai créé ce site
-					dans le but de partager les connaissances acquises durant
-					l'ensemble de mes projets. Cela fait maintenant un peu moins de 10
-					ans que je pratique les métiers d'informaticien et d'électronicien
-					et je pense avoir acquis assez d'expérience pour vous transmettre
-					quelques notions sur le sujet.
-				</p>
-				<br>
-				<p>
-					Le but de ce site n'est pas de faire découvrir aux profanes le
-					joyeux et doux monde des microcontrôleurs. Beaucoup de sites l'ont
-					déjà fait et il ne serait pas très judicieux de se répéter. La
-					vocation de ce site est plutôt de permettre aux personnes déjà
-					initiées sur des plateformes comme <span class="bold">Arduino</span>
-					ou <span class="bold">Mikroe</span> de passer au niveau supérieur
-					en acquérant un lot de connaissances supplémentaires dans le
-					domaine obscur des microcontrôleurs 😱 ...
-				</p>
-				<br>
-				<p>Pour l'instant, la fabrique possède très peu d'articles, mais
-					son contenu s'étoffera au cours du temps.</p>
+	<main id="contenu">
+
+		<!-- Hero -->
+		<section class="wrap hero" aria-labelledby="titre-hero">
+			<div class="hero-text">
+				<p class="hero-eyebrow">Électronique · Programmation · STM32 · Cortex-M7 · Système d'exploitation </p>
+				<h1 id="titre-hero">Passez à la programmation bare-metal</h1>
+				<p class="hero-lead">Registres, mémoire, DMA, MPU, électronique et système embarqué temps réel.
+					Explorez l'électronique de A à Z avec la Fabrique du MCU.</p>
+				<div class="hero-actions">
+					<a class="button button-primary" href="articles/mcu/index.html">Découvrir les MCU</a>
+					<a class="button button-outline" href="articles/rtos/index.html">Explorer Mk</a>
+				</div>
+			</div>
+			<figure class="hero-visual">
+				<img src="images/welcome-poster.jpg" alt="Système d'exploitation temps réel avec dynamic loader" width="640"
+					height="480">
+				<figcaption>Système d'exploitation temps réel avec dynamic loader</figcaption>
+			</figure>
+		</section>
+
+		<!-- Atouts -->
+		<section class="wrap facts" aria-label="Le site en bref">
+			<div class="facts-grid">
+				<div class="fact"><strong>STM32</strong><span>Études approfondies</span></div>
+				<div class="fact"><strong>Mk</strong><span>Un noyau temps réel éducatif</span></div>
+				<div class="fact"><strong>Code sur GitHub</strong><span>Licence open source</span></div>
+				<div class="fact"><strong>100 % français</strong><span>De la conception à la réalisation</span></div>
 			</div>
 		</section>
 
-		<!-- Articles 1 -->
-		<section class="article">
-			<!-- Chapitre 1 -->
-			<h2>Les microcontrôleurs</h2>
-			<a href="./articles/mcu/index.html" class="api-link">
-				<div class="comment">
-					<p class="comment-logo">💬</p>
-					<div class="comment-text ">
-						<p>
-							Cette section explore en profondeur le fonctionnement interne d'un
-							microcontrôleur.
-							Au travers d'une série d'articles basés sur l'architecture <span class="bold-strong">ARM</span>,
-							vous découvrirez en détail le fonctionnement d'un microcontrôleur, l'utilisation des registres,
-							l'adressage mémoire, la <span class="bold-strong">DMA</span> ou encore
-							la configuration des caches et de la <span class="bold-strong">MPU</span>.</p>
+		<!-- Parcours -->
+		<section class="wrap section" aria-labelledby="titre-parcours">
+			<h2 class="section-title" id="titre-parcours">Les indispensables</h2>
+			<div class="cards">
+
+				<a class="card" href="articles/mcu/index.html">
+					<div class="card-visual">
+						<svg width="120" height="90" viewBox="0 0 120 90" fill="none" stroke="#2bbc8a" stroke-width="2"
+							aria-hidden="true">
+							<rect x="30" y="20" width="60" height="50" rx="3" />
+							<path
+								d="M42 20V8M60 20V8M78 20V8M42 70v12M60 70v12M78 70v12M30 35H18M30 55H18M90 35h12M90 55h12" />
+							<rect x="48" y="36" width="24" height="18" stroke="#e48b49" />
+						</svg>
 					</div>
-
-				</div>
-			</a>
-
-			<!-- Chapitre 2 -->
-			<h2>Le système d'exploitation Mk</h2>
-			<a href="./articles/rtos/index.html" class="api-link">
-				<div class="comment">
-					<p class="comment-logo">💬</p>
-					<div class="comment-text ">
-						<p>
-							Documentation officielle de <span class="bold-strong">Mk</span>. Cette section regroupe
-							l'ensemble
-							des modules
-							d'apprentissage et des API nécessaires pour maîtriser l'architecture du noyau, configurer
-							l'environnement de
-							compilation (VS Code, CMake), initialiser le système et interagir avec le système
-							d'exploitation.
-						</p>
+					<div class="card-body">
+						<p class="card-kicker is-orange">Section 1</p>
+						<h3>Les microcontrôleurs</h3>
+						<p>Description du fonctionnement interne d'un MCU, de l'architecture à la mémoire en passant par les
+							registres.</p>
+						<ul class="tags">
+							<li>Architecture</li>
+							<li>Registres</li>
+							<li>Adressage</li>
+							<!--<li class="is-soon">Bientôt : DMA, MPU</li>-->
+						</ul>
+						<span class="card-link">Découvrir la section →</span>
 					</div>
+				</a>
 
+				<a class="card" href="articles/rtos/index.html">
+					<div class="card-visual">
+						<svg width="140" height="90" viewBox="0 0 140 90" fill="none" stroke="#e48b49" stroke-width="2"
+							aria-hidden="true">
+							<rect x="10" y="12" width="120" height="16" rx="3" />
+							<rect x="10" y="37" width="120" height="16" rx="3" stroke="#2bbc8a" />
+							<rect x="10" y="62" width="120" height="16" rx="3" />
+							<path d="M30 20h30M30 45h60M30 70h20" />
+						</svg>
+					</div>
+					<div class="card-body">
+						<p class="card-kicker is-orange">Section 2</p>
+						<h3>Le système d'exploitation Mk</h3>
+						<p>Documentation officielle du noyau temps réel, présentation de l'architecture, du fonctionnement et
+							description de l'API.</p>
+						<ul class="tags">
+							<li>Ordonnanceur</li>
+							<li>MPU</li>
+							<li>Appels système</li>
+							<li>VS Code, CMake</li>
+						</ul>
+						<span class="card-link">Découvrir la section →</span>
+					</div>
+				</a>
+
+				<a class="card" href="articles/electronique/index.html">
+					<div class="card-visual">
+						<svg width="150" height="90" viewBox="0 0 150 90" fill="none" stroke="#e48b49" stroke-width="2"
+							aria-hidden="true">
+							<path d="M8 45h36l5-16 10 32 10-32 10 32 5-16h30" />
+							<path d="M118 45h24" stroke="#2bbc8a" />
+							<circle cx="8" cy="45" r="3" />
+							<circle cx="142" cy="45" r="3" stroke="#2bbc8a" />
+							<path d="M75 61v14M65 75h20M69 81h12" stroke="#2bbc8a" />
+						</svg>
+					</div>
+					<div class="card-body">
+						<p class="card-kicker is-orange">Section 3</p>
+						<h3>Électronique</h3>
+						<p>Explication du matériel autour du microcontrôleur, l'essentiel à connaître pour démarrer dans les
+							systèmes embarqués.</p>
+						<ul class="tags">
+							<li>Schémas</li>
+							<li>Résistances de tirage</li>
+							<li>Mémoires</li>
+						</ul>
+						<span class="card-link">Découvrir la section →</span>
+					</div>
+				</a>
+
+				<a class="card" href="articles/code-externe/index.html">
+					<div class="card-visual">
+						<svg width="140" height="90" viewBox="0 0 140 90" fill="none" stroke="#2bbc8a" stroke-width="2"
+							aria-hidden="true">
+							<rect x="58" y="12" width="74" height="66" rx="4" stroke-dasharray="5 4" />
+							<path d="M8 45h38M36 37l10 8-10 8" stroke="#e48b49" />
+							<path d="M72 32h46M72 45h30M72 58h40" />
+						</svg>
+					</div>
+					<div class="card-body">
+						<p class="card-kicker is-orange">Section 4</p>
+						<h3>Exécution de code externe</h3>
+						<p>Charger et exécuter du code depuis un média externe, les résolutions de symboles et la
+							relocation.</p>
+						<ul class="tags">
+							<li>Chargement</li>
+							<li>Compilation</li>
+							<li>Édition de liens</li>
+						</ul>
+						<span class="card-link">Découvrir la section →</span>
+					</div>
+				</a>
+
+			</div>
+		</section>
+
+		<!-- Publications et public visé -->
+		<section class="wrap section columns">
+			<div>
+				<h2 class="section-title">Dernières publications</h2>
+				<ul class="post-list">
+					<li><a href="articles/rtos/mpu.html"><span>Protéger son programme avec Mk</span><small>Mk</small></a>
+					</li>
+					<li><a href="articles/rtos/mpu_settings.html"><span>Le modèle de protection de
+								Mk</span><small>Mk</small></a></li>
+					<li><a href="articles/mcu/adressage.html"><span>L'adressage du MCU</span><small>MCU</small></a></li>
+				</ul>
+			</div>
+			<!--<div class="audience">
+				<h2 class="section-title">Pour qui ?</h2>
+				<p>Pour celles et ceux déjà initiés à la programmation embarquée qui souhaitent approfondir
+					leurs connaissances.</p>
+				<p>Prérequis : bases en langage C et en électronique.</p>
+			</div>-->
+		</section>
+
+		<!-- À propos -->
+		<section class="wrap section" aria-labelledby="titre-apropos">
+			<div class="about">
+				<img class="about-photo" src="images/avatar.jpg" alt="Portrait de l'auteur" width="96" height="96">
+				<div class="about-text">
+					<h2 id="titre-apropos">Quelques mots sur l'auteur</h2>
+					<p>Je suis <b>EmbSoft3</b>, un ingénieur en systèmes électroniques. Je réalise l'architecture, les
+						schémas, le
+						routage et la programmation
+						de cartes électroniques embarquées depuis une dizaine d'années. J'ai créé <b>La Fabrique du MCU</b>
+						pour partager mon métier et ma
+						passion.</p>
 				</div>
-			</a>
+				<div class="about-links">
+					<a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+					<a href="articles/contact/contact.html">Contact</a>
+				</div>
+			</div>
 		</section>
 
 	</main>
 
-	<footer>
-		<div>
-			<p>La Fabrique du MCU.</p>
-			<p>Copyright © 2024-2026, All rights reserved.</p>
+	<footer class="site-footer">
+		<div class="wrap">
+			<p>La Fabrique du MCU · Copyright © 2024-2026</p>
+			<nav class="footer-nav" aria-label="Pied de page">
+				<a href="articles/mcu/index.html">Microcontrôleurs</a>
+				<a href="articles/rtos/index.html">RTOS</a>
+				<a href="articles/electronique/index.html">Électronique</a>
+				<a href="articles/code-externe/index.html">Loader</a>
+				<a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+				<a href="articles/contact/contact.html">Contact</a>
+			</nav>
 		</div>
 	</footer>
-
 </body>
 
 </html>
