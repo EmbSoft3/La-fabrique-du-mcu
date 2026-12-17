@@ -7,68 +7,152 @@
    <meta name="robots" content="noindex">
    <meta name="description"
       content="Une question, une remarque, une erreur repérée dans un article ? Contactez la Fabrique du MCU par mail.">
-   <title>Contact - La Fabrique du MCU</title>
+   <title>Contact | La Fabrique du MCU</title>
    <link rel="icon" type="image/png" href="../../favicon.png">
-   <link rel="canonical" href="https://lafabriquedumcu.com/progress/progress.html">
-   <link href="../../assets/css/style.css" rel="stylesheet">
-   <link href="../../assets/css/template.css" rel="stylesheet">
+   <link rel="canonical" href="https://lafabriquedumcu.com/articles/contact/contact.html">
    <link href="../../assets/css/fonts.css" rel="stylesheet">
+   <link href="../../assets/css/home.css" rel="stylesheet">
+   <link href="../../assets/css/parcours.css" rel="stylesheet">
+   <link href="../../assets/css/contact.css" rel="stylesheet">
 </head>
 
 <body>
-   <header>
-      <div>
-         <a href="../../index.html"><span>✔ </span>La Fabrique du MCU</a>
-      </div>
-      <div class="onglet">
-         <nav>
-            <a href="../rtos/index.html">MK</a>
+   <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+   <header class="site-header">
+      <div class="wrap">
+         <a class="logo" href="../../index.html">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+               aria-hidden="true">
+               <rect x="6" y="6" width="12" height="12" rx="1" />
+               <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+            </svg>
+            La Fabrique du MCU
+         </a>
+         <nav class="site-nav" aria-label="Navigation principale">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <!--a href="../code-externe/index.html">Loader</a-->
             <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href="./contact.html">Contact</a>
-            <a href="../rtos/api.html"> 🔍</a>
+            <a href="../contact/contact.html" aria-current="page">Contact</a>
+            <a class="search-link" href="../rtos/api.html" aria-label="Rechercher dans la documentation">
+               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+                  aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-4-4" />
+               </svg>
+            </a>
          </nav>
       </div>
    </header>
 
-   <main>
-      <section>
-         <h1>Contact</h1>
+   <main id="contenu">
 
-         <p> Vous avez repéré une erreur dans un article, une question sur le fonctionnement du noyau, une suggestion de
-            sujet, ou juste envie de discuter électronique et microcontrôleurs ? N'hésitez pas à m'écrire.</p>
-         <br>
-         <p>J'essaie de répondre à tous les messages, mais cela peut prendre quelques jours selon mes disponibilités
-            <span class="emoji">🙂</span>.
-         </p>
-         <br>
-         <div class="comment">
-            <p class="comment-logo">📩</p>
-            <div class="comment-text">
-               <p>
-                  <span class="bold-strong">Adresse mail :</span>
-                  <a href="mailto:mk.soft@outlook.fr">mk.soft@outlook.fr</a>
-               </p>
-               <p>
-                  Pour un bug ou une erreur technique, merci de préciser l'article concerné et, si possible, la section
-                  ou le numéro de chapitre en question.
-               </p>
-            </div>
-         </div>
-         <br>
-         <p> Vous pouvez également me retrouver sur <a href="https://github.com/EmbSoft3" target="_blank"
-               rel="noopener noreferrer">GitHub</a> pour tout ce qui concerne le code source des projets présentés sur
-            ce site.</p>
-
+      <section class="wrap page-head" aria-labelledby="titre-page">
+         <nav class="crumb" aria-label="Fil d'Ariane"><a href="../../index.html">Accueil</a> › <span
+               aria-current="page">Contact</span></nav>
+         <h1 id="titre-page">Contact</h1>
+         <p class="page-lead">Vous avez repéré une erreur dans un article, une question sur le fonctionnement du noyau,
+            une suggestion de sujet, ou juste envie de discuter électronique et microcontrôleurs ?
+            N'hésitez pas à m'écrire.</p>
       </section>
+
+      <div class="wrap contact">
+
+         <div class="contact-main">
+
+            <section aria-labelledby="titre-sujets">
+               <h2 class="section-title" id="titre-sujets">Sur quel sujet ?</h2>
+
+               <div class="topics">
+
+                  <a class="topic" href="mailto:mk.soft@outlook.fr?subject=Erreur%20dans%20un%20article">
+                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e48b49" stroke-width="2"
+                        aria-hidden="true">
+                        <path d="M12 3l10 18H2zM12 10v5M12 18v.01" />
+                     </svg>
+                     <span class="topic-title">Une erreur dans un article</span>
+                     <span class="topic-text">Une coquille, une formule douteuse, un schéma à corriger.</span>
+                  </a>
+
+                  <a class="topic" href="mailto:mk.soft@outlook.fr?subject=Question%20sur%20le%20noyau">
+                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+                        aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M9.5 9.5a2.5 2.5 0 015 0c0 2-2.5 2-2.5 4M12 17v.01" />
+                     </svg>
+                     <span class="topic-title">Une question sur le noyau</span>
+                     <span class="topic-text">Le fonctionnement de Mk, son API, sa compilation.</span>
+                  </a>
+
+                  <a class="topic" href="mailto:mk.soft@outlook.fr?subject=Suggestion%20de%20sujet">
+                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e48b49" stroke-width="2"
+                        aria-hidden="true">
+                        <path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5V16h8v-2.5A6 6 0 0012 3z" />
+                     </svg>
+                     <span class="topic-title">Une suggestion de sujet</span>
+                     <span class="topic-text">Un thème que vous aimeriez voir traité sur le site.</span>
+                  </a>
+
+                  <a class="topic" href="mailto:mk.soft@outlook.fr?subject=Discussion">
+                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+                        aria-hidden="true">
+                        <path d="M4 5h16v11H9l-5 4z" />
+                     </svg>
+                     <span class="topic-title">Discuter</span>
+                     <span class="topic-text">Électronique, microcontrôleurs, ou simple curiosité.</span>
+                  </a>
+
+               </div>
+            </section>
+
+            <section class="tips" aria-labelledby="titre-tips">
+               <h2 id="titre-tips">Pour un bug ou une erreur technique</h2>
+               <p>Pour que je puisse vous répondre efficacement, merci de préciser :</p>
+               <ul>
+                  <li>l'<strong>article concerné</strong> (son titre ou son lien) ;</li>
+                  <li>si possible, la <strong>section</strong> ou le <strong>numéro de chapitre</strong> en question ;
+                  </li>
+                  <li>ce que vous avez constaté (message d'erreur, comportement observé).</li>
+               </ul>
+            </section>
+
+         </div>
+
+         <aside class="contact-card" aria-labelledby="titre-mail">
+            <p class="card-kicker">Adresse mail</p>
+            <h2 id="titre-mail"><a href="mailto:mk.soft@outlook.fr">mk.soft@outlook.fr</a></h2>
+            <a class="button button-primary" href="mailto:mk.soft@outlook.fr">Écrire un mail</a>
+            <p class="contact-note">J'essaie de répondre à tous les messages, mais cela peut prendre quelques jours
+               selon mes disponibilités.</p>
+
+            <div class="contact-sep"></div>
+
+            <p class="card-kicker is-orange">Code source</p>
+            <p class="contact-note">Pour tout ce qui concerne le code source des projets présentés sur ce site, vous
+               pouvez également me retrouver sur GitHub.</p>
+            <a class="button button-outline" href="https://github.com/EmbSoft3" target="_blank"
+               rel="noopener noreferrer">Voir mon GitHub</a>
+         </aside>
+
+      </div>
+
    </main>
 
-   <footer>
-      <div>
-         <p>La Fabrique du MCU.</p>
-         <p>Copyright © 2024-2026, All rights reserved.</p>
+   <footer class="site-footer">
+      <div class="wrap">
+         <p>La Fabrique du MCU · Copyright © 2024-2026</p>
+         <nav class="footer-nav" aria-label="Pied de page">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <!--a href="../code-externe/index.html">Loader</a-->
+            <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="../contact/contact.html">Contact</a>
+         </nav>
       </div>
    </footer>
-
 </body>
 
 </html>

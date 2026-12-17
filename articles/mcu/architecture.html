@@ -10,32 +10,55 @@
 	<link rel="icon" type="image/png" href="../../favicon.png">
 	<link rel="preload" href="../../assets/fonts/NotoColorEmoji-Regular.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="canonical" href="https://lafabriquedumcu.com/articles/mcu/architecture.html">
-	<link href="../../assets/css/style.css" rel="stylesheet">
-	<link href="../../assets/css/template.css" rel="stylesheet">
-	<link href="../../assets/css/code.css" rel="stylesheet">
 	<link href="../../assets/css/fonts.css" rel="stylesheet">
+	<link href="../../assets/css/home.css" rel="stylesheet">
+	<link href="../../assets/css/parcours.css" rel="stylesheet">
+	<link href="../../assets/css/article.css" rel="stylesheet">
+	<link href="../../assets/css/code.css" rel="stylesheet">
 </head>
 
 <body>
-	<header>
-		<div>
-			<a href="../../index.html"><span>✔ </span>La Fabrique du MCU</a>
-		</div>
-		<div class="onglet">
-			<nav>
-				<a href="../rtos/index.html">MK</a>
+	<a class="skip-link" href="#contenu">Aller au contenu</a>
+
+	<header class="site-header">
+		<div class="wrap">
+			<a class="logo" href="../../index.html">
+				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+					aria-hidden="true">
+					<rect x="6" y="6" width="12" height="12" rx="1" />
+					<path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+				</svg>
+				La Fabrique du MCU
+			</a>
+			<nav class="site-nav" aria-label="Navigation principale">
+				<a href="../mcu/index.html" aria-current="true">Microcontrôleurs</a>
+				<a href="../rtos/index.html">Noyau Mk</a>
+				<!--a href="../electrique/index.html">Électronique</a-->
+				<!--a href="../code-externe/index.html">Loader</a-->
 				<a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
 				<a href="../contact/contact.html">Contact</a>
-				<a href="../rtos/api.html"> 🔍</a>
+				<a class="search-link" href="../rtos/api.html" aria-label="Rechercher dans la documentation">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+						aria-hidden="true">
+						<circle cx="11" cy="11" r="7" />
+						<path d="M20 20l-4-4" />
+					</svg>
+				</a>
 			</nav>
 		</div>
 	</header>
 
-	<main>
-		<section>
-			<div>
+	<main id="contenu">
 
-				<h1 class="title-article">L'architecture du MCU</h1>
+		<section class="wrap article-head" aria-labelledby="titre-article">
+			<nav class="crumb" aria-label="Fil d'Ariane"><a href="../../index.html">Accueil</a> › <a
+					href="./index.html">Microcontrôleurs</a> › <span aria-current="page">L'architecture du MCU</span></nav>
+			<h1 id="titre-article">L'architecture du MCU</h1>
+		</section>
+
+		<div class="wrap article-layout">
+
+			<article class="article-body">
 				<!-- Introduction -->
 
 				<p>
@@ -70,7 +93,7 @@
 					mieux !</p>
 
 				<!-- Définitions -->
-				<h2>1. Définitions</h2>
+				<h2 id="s1">1. Définitions</h2>
 
 				<p>
 					Un <span class="bold">microcontrôleur</span> ou MCU est un circuit
@@ -104,7 +127,7 @@
 					fonctionnent ces MCU ?</p>
 
 				<!-- L'architecture -->
-				<h2>2. L'architecture du MCU</h2>
+				<h2 id="s2">2. L'architecture du MCU</h2>
 				<p>
 					C'est une très bonne question. D'ailleurs, l'image ci-dessous nous
 					présente l'architecture des familles de composants <span class="bold">STM32F75xxx</span> et <span
@@ -119,7 +142,7 @@
 					</figcaption>
 				</figure>
 
-				<h3 class="subtitle">2-1. Le CPU</h3>
+				<h3 id="s2-1" class="subtitle">2-1. Le CPU</h3>
 				<p>
 					En haut à gauche, on observe l'organe central du composant, le <span class="bold">CPU</span> pour
 					"Central Process Unit". Nous ne
@@ -129,7 +152,7 @@
 				</p>
 				<br>
 
-				<h3 class="subtitle">2-2. La mémoire</h3>
+				<h3 id="s2-2" class="subtitle">2-2. La mémoire</h3>
 				<p>
 					En parlant <span class="bold">mémoire</span>, on observe que notre
 					MCU en possède plusieurs :
@@ -162,7 +185,7 @@
 				</div>
 				<br>
 
-				<h3 class="subtitle">2-3. Les périphériques</h3>
+				<h3 id="s2-3" class="subtitle">2-3. Les périphériques</h3>
 				<p>
 					Un <span class="bold">périphérique</span> est un dispositif
 					électronique relié au MCU qui lui ajoute de nouvelles
@@ -232,7 +255,7 @@
 				</p>
 				<br>
 
-				<h3 class="subtitle">2-5. Les matrices d'interconnexion</h3>
+				<h3 id="s2-5" class="subtitle">2-5. Les matrices d'interconnexion</h3>
 
 				<p>
 					Le rôle d'une <span class="bold">matrice d'interconnexion</span>
@@ -256,7 +279,7 @@
 					d'arrivée (FIFO).</p>
 				<br>
 
-				<h3 class="subtitle">2-6. Un premier bilan</h3>
+				<h3 id="s2-6" class="subtitle">2-6. Un premier bilan</h3>
 
 				<div class="comment">
 					<p class="comment-logo">💬</p>
@@ -269,9 +292,9 @@
 				</div>
 
 				<!-- Le fonctionnement -->
-				<h2>3. Le fonctionnement du MCU</h2>
+				<h2 id="s3">3. Le fonctionnement du MCU</h2>
 
-				<h3 class="subtitle">3.1. Le rôle</h3>
+				<h3 id="s3-1" class="subtitle">3.1. Le rôle</h3>
 
 				<div class="comment">
 					<p class="comment-logo">💬</p>
@@ -286,7 +309,7 @@
 
 				<br>
 
-				<h3 class="subtitle">3.2. Un programme simple</h3>
+				<h3 id="s3-2" class="subtitle">3.2. Un programme simple</h3>
 
 				<p>
 					Afin de mieux appréhender le fonctionnement du MCU, je vous propose
@@ -300,7 +323,8 @@
 
 				<pre class="code">
 
-<span class="multi-line-comment">/* La variable globale ci-dessous est déclarée dans la mémoire SRAM1 à l'adresse 0x20010000 */</span>
+<span class="multi-line-comment">/* La variable globale ci-dessous est déclarée dans la mémoire SRAM1 */ </span>
+<span class="multi-line-comment">/* à l'adresse 0x20010000 */</span>
 <span class="type">uint32_t</span> myVar = <span class="number">0</span>;
 
 ... 
@@ -323,7 +347,7 @@ myVar++;
 				<br>
 
 
-				<h3 class="subtitle">3.3. Une ligne peut en cacher plusieurs
+				<h3 id="s3-3" class="subtitle">3.3. Une ligne peut en cacher plusieurs
 					...</h3>
 
 				<p>
@@ -387,7 +411,7 @@ myVar++;
 					donc bien adapté à notre cas d'emploi.</p>
 				<br>
 
-				<h3 class="subtitle">3.4. Une machinerie bien rodée</h3>
+				<h3 id="s3-4" class="subtitle">3.4. Une machinerie bien rodée</h3>
 
 				<p>Cela étant dit, nous pouvons commencer à analyser le
 					séquencement des flux internes du MCU lors de l'exécution de notre
@@ -450,7 +474,7 @@ myVar++;
 				</p>
 				<br>
 
-				<h3 class="subtitle">3.5. Un CPU, mais pour quoi faire ?</h3>
+				<h3 id="s3-5" class="subtitle">3.5. Un CPU, mais pour quoi faire ?</h3>
 
 				<p>Nous venons de voir à quoi ressemblait le séquencement d'un
 					programme simple ne faisant intervenir que le CPU. À titre
@@ -488,7 +512,7 @@ myVar++;
 						directement dans la mémoire SRAM2 en utilisant le bus DMA_MEM1.</li>
 				</ul>
 
-				<h3 class="subtitle">3.6. Le surmenage de la matrice</h3>
+				<h3 id="s3-6" class="subtitle">3.6. Le surmenage de la matrice</h3>
 
 				<p>Les deux exemples précédents montraient des situations
 					nominales où les transferts de données se déroulaient correctement
@@ -539,7 +563,7 @@ myVar++;
 					la ronde 😎.</p>
 				<br>
 
-				<h3 class="subtitle">3.7. Une architecture pour les gouverner
+				<h3 id="s3-7" class="subtitle">3.7. Une architecture pour les gouverner
 					toutes</h3>
 
 				<p>
@@ -601,14 +625,14 @@ myVar++;
 					l'ensemble des besoins dans la majorité des cas.</p>
 				<br>
 
-				<h2>4. Le mini-quiz 👑</h2>
+				<h2 id="s4">4. Le mini-quiz 👑</h2>
 
 				<p>Afin de vérifier que vous avez bien assimilé toutes les
 					notions clé de ce premier article et aussi d'en aborder de
 					nouvelles, je vous ai préparé un petit quiz de seigneur.</p>
 				<br>
 
-				<h3>4.1. Question 1</h3>
+				<h3 id="s4-1">4.1. Question 1</h3>
 				<p>Lorsque nous avons étudié les mécanismes mis en oeuvre durant
 					une incrémentation, nous avons vu que le fetch se produisait depuis
 					la mémoire FLASH. D'une manière générale, l'utilisation d'une
@@ -641,7 +665,7 @@ myVar++;
 				</details>
 				<br>
 
-				<h3>4.2. Question 2</h3>
+				<h3 id="s4-2">4.2. Question 2</h3>
 				<p>En analysant de nouveau la figure décrivant le principe d'une
 					incrémentation, pouvez-vous m'indiquer le mécanisme pénalisant le
 					plus la rapidité d'exécution d'un programme ?</p>
@@ -676,7 +700,7 @@ myVar++;
 				</details>
 				<br>
 
-				<h3>4.3. Question 3</h3>
+				<h3 id="s4-3">4.3. Question 3</h3>
 				<p>En considérant que le fetch d'une instruction, son décodage
 					et son traitement prennent plusieurs cycles au CPU à être réalisés,
 					quel mécanisme pourrait-on mettre en oeuvre pour exécuter une
@@ -688,7 +712,7 @@ myVar++;
 					</summary>
 					<div class="comment">
 						<p class="comment-logo">💬</p>
-						<div class="comment-text ">
+						<div class="comment-text">
 							<p>
 								La solution est de commencer à traiter la prochaine instruction
 								à exécuter en parallèle de l'instruction courante et c'est
@@ -711,7 +735,7 @@ myVar++;
 				</details>
 				<br>
 
-				<h2>5. En résumé</h2>
+				<h2 id="s5">5. En résumé</h2>
 
 				<p>Allez, pour terminer cette page, je vous ai résumé l'ensemble
 					des points importants de cet article en quelques lignes :</p>
@@ -751,31 +775,65 @@ myVar++;
 					avec un peu d'audace et de persévérance, d'en greffer de nouveaux à
 					notre MCU.
 				</p>
+				<nav class="pager" aria-label="Articles voisins">
+					<span></span>
+					<a class="pager-next" href="./register.html"><span class="pager-label">Suivant<svg width="18" height="18"
+								viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+								<path d="M5 12h14M13 6l6 6-6 6" />
+							</svg></span><span class="pager-title">Les registres du MCU</span></a>
+				</nav>
+				<a class="back-link" href="./index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="2" aria-hidden="true">
+						<path d="M19 12H5M11 6l-6 6 6 6" />
+					</svg> Retour au parcours Microcontrôleurs</a>
+			</article>
 
-			</div>
-		</section>
+			<aside class="article-aside">
+				<div class="aside-card">
+					<p class="aside-title">Dans cet article</p>
+					<nav class="toc" aria-label="Sommaire">
+						<a href="#s1">1. Définitions</a>
+						<a href="#s2">2. L'architecture du MCU</a>
+						<a href="#s2-1" class="is-sub">2-1. Le CPU</a>
+						<a href="#s2-2" class="is-sub">2-2. La mémoire</a>
+						<a href="#s2-3" class="is-sub">2-3. Les périphériques</a>
+						<a href="#2-4.Les-bus-de-communication" class="is-sub">2-4. Les bus de communication</a>
+						<a href="#s2-5" class="is-sub">2-5. Les matrices d'interconnexion</a>
+						<a href="#s2-6" class="is-sub">2-6. Un premier bilan</a>
+						<a href="#s3">3. Le fonctionnement du MCU</a>
+						<a href="#s3-1" class="is-sub">3.1. Le rôle</a>
+						<a href="#s3-2" class="is-sub">3.2. Un programme simple</a>
+						<a href="#s3-3" class="is-sub">3.3. Une ligne peut en cacher plusieurs ...</a>
+						<a href="#s3-4" class="is-sub">3.4. Une machinerie bien rodée</a>
+						<a href="#s3-5" class="is-sub">3.5. Un CPU, mais pour quoi faire ?</a>
+						<a href="#s3-6" class="is-sub">3.6. Le surmenage de la matrice</a>
+						<a href="#s3-7" class="is-sub">3.7. Une architecture pour les gouverner toutes</a>
+						<a href="#s4">4. Le mini-quiz 👑</a>
+						<a href="#s4-1" class="is-sub">4.1. Question 1</a>
+						<a href="#s4-2" class="is-sub">4.2. Question 2</a>
+						<a href="#s4-3" class="is-sub">4.3. Question 3</a>
+						<a href="#s5">5. En résumé</a>
+					</nav>
+				</div>
+			</aside>
 
-		<section>
-			<div class="button-article">
-				<div></div>
-				<a href="../mcu/register.html">
-					<div>
-						<p>Les registres du MCU</p>
-						<p>></p>
-					</div>
-				</a>
-			</div>
-		</section>
+		</div>
 
 	</main>
 
-	<footer>
-		<div>
-			<p>La Fabrique du MCU.</p>
-			<p>Copyright © 2024-2026, All rights reserved.</p>
+	<footer class="site-footer">
+		<div class="wrap">
+			<p>La Fabrique du MCU · Copyright © 2024-2026</p>
+			<nav class="footer-nav" aria-label="Pied de page">
+				<a href="../mcu/index.html">Microcontrôleurs</a>
+				<a href="../rtos/index.html">Noyau Mk</a>
+				<!--a href="../electrique/index.html">Électronique</a-->
+				<!--a href="../code-externe/index.html">Loader</a-->
+				<a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+				<a href="../contact/contact.html">Contact</a>
+			</nav>
 		</div>
 	</footer>
-
 </body>
 
 </html>

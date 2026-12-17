@@ -10,31 +10,55 @@
 	<link rel="icon" type="image/png" href="../../favicon.png">
 	<link rel="preload" href="../../assets/fonts/NotoColorEmoji-Regular.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="canonical" href="https://lafabriquedumcu.com/articles/mcu/register.html">
-	<link href="../../assets/css/style.css" rel="stylesheet">
-	<link href="../../assets/css/template.css" rel="stylesheet">
-	<link href="../../assets/css/code.css" rel="stylesheet">
 	<link href="../../assets/css/fonts.css" rel="stylesheet">
+	<link href="../../assets/css/home.css" rel="stylesheet">
+	<link href="../../assets/css/parcours.css" rel="stylesheet">
+	<link href="../../assets/css/article.css" rel="stylesheet">
+	<link href="../../assets/css/code.css" rel="stylesheet">
 </head>
 
 <body>
-	<header>
-		<div>
-			<a href="../../index.html"><span>✔ </span>La Fabrique du MCU</a>
-		</div>
-		<div class="onglet">
-			<nav>
-				<a href="../rtos/index.html">MK</a>
+	<a class="skip-link" href="#contenu">Aller au contenu</a>
+
+	<header class="site-header">
+		<div class="wrap">
+			<a class="logo" href="../../index.html">
+				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+					aria-hidden="true">
+					<rect x="6" y="6" width="12" height="12" rx="1" />
+					<path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+				</svg>
+				La Fabrique du MCU
+			</a>
+			<nav class="site-nav" aria-label="Navigation principale">
+				<a href="../mcu/index.html" aria-current="true">Microcontrôleurs</a>
+				<a href="../rtos/index.html">Noyau Mk</a>
+				<!--a href="../electrique/index.html">Électronique</a-->
+				<!--a href="../code-externe/index.html">Loader</a-->
 				<a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
 				<a href="../contact/contact.html">Contact</a>
-				<a href="../rtos/api.html"> 🔍</a>
+				<a class="search-link" href="../rtos/api.html" aria-label="Rechercher dans la documentation">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+						aria-hidden="true">
+						<circle cx="11" cy="11" r="7" />
+						<path d="M20 20l-4-4" />
+					</svg>
+				</a>
 			</nav>
 		</div>
 	</header>
 
-	<main>
-		<section>
-			<div>
-				<h1 class="title-article">Les registres du MCU</h1>
+	<main id="contenu">
+
+		<section class="wrap article-head" aria-labelledby="titre-article">
+			<nav class="crumb" aria-label="Fil d'Ariane"><a href="../../index.html">Accueil</a> › <a
+					href="./index.html">Microcontrôleurs</a> › <span aria-current="page">Les registres du MCU</span></nav>
+			<h1 id="titre-article">Les registres du MCU</h1>
+		</section>
+
+		<div class="wrap article-layout">
+
+			<article class="article-body">
 
 				<!-- Introduction -->
 				<p>
@@ -70,7 +94,7 @@
 				<p>Emballant, n'est-ce pas ? Allez, entamons de suite la lecture
 					de cet article !</p>
 
-				<h2>1. Les registres</h2>
+				<h2 id="s1">1. Les registres</h2>
 
 				<p>
 					Avant de parler registre, commençons par parler périphérique. Dans
@@ -122,7 +146,7 @@
 					périphérique facile à assimiler. Il est donc idéal pour commencer la
 					programmation des registres.</p>
 
-				<h3 class="subtitle">1-1. Un premier pas avec les registres</h3>
+				<h3 id="s1-1" class="subtitle">1-1. Un premier pas avec les registres</h3>
 
 				<p>Rentrons directement dans le vif du sujet et étudions le pseudo-code ci-dessous. Son but est de
 					positionner une broche d'entrée-sortie (broche PA0) au
@@ -131,7 +155,10 @@
 
 				<pre class="code">
 
-<span class="multi-line-comment">/* 1. Les registres du périphérique GPIO sont situés à une adresse spécifique. Dans un premier temps, on déclare des pointeurs et on les initialise avec les adresses récupérées dans le manuel de référence. Ne vous inquiétez pas, nous reviendrons sur ces lignes dans le prochain chapitre. */</span>
+<span class="multi-line-comment">/* Les registres du périphérique GPIO sont situés à une adresse spécifique. */ </span>
+<span class="multi-line-comment">/* Dans un premier temps, on déclare des pointeurs et on les initialise */ </span>
+<span class="multi-line-comment">/* avec les adresses récupérées dans le manuel de référence. Ne vous  */ </span>
+<span class="multi-line-comment">/* inquiétez pas, nous reviendrons sur ces lignes dans le prochain chapitre. */</span>
 
 <span class="keyword">volatile uint32_t</span>* GPIOA_MODER = <span class="keyword">(volatile uint32_t*)</span><span
 class="number"> 0x40020000</span>;
@@ -142,7 +169,11 @@ class="number"> 0x4002000C</span>;
 <span class="keyword">volatile uint32_t</span>* GPIOA_ODR = <span class="keyword">(volatile uint32_t*)</span><span
 class="number"> 0x40020014</span>;
 				
-<span class="multi-line-comment">/* 2. Ensuite, nous configurons les registres via de simples accès mémoire. Nous configurons les broches du port GPIO A : broche PA0 en sortie et broches PA1 à PA15 en entrée (registre MODER), étage PUSH-PULL activé pour chaque broche (registre OTYPER) et désactivation des résistances de tirage (registre PUPDR).  */</span>
+<span class="multi-line-comment">/* Ensuite, nous configurons les registres via de simples accès mémoire. */</span>
+<span class="multi-line-comment">/*	Nous configurons les broches du port GPIO A : broche PA0 en sortie et */</span>
+<span class="multi-line-comment">/*	broches PA1 à PA15 en entrée (registre MODER), étage PUSH-PULL activé pour */</span>
+<span class="multi-line-comment">/*	chaque broche (registre OTYPER) et désactivation des résistances de  */</span>
+<span class="multi-line-comment">/*	tirage (registre PUPDR). */</span>
 
 *GPIOA_MODER = <span class="number">0x00000001</span>; 
 *GPIOA_OTYPER = <span class="number">0x00000000</span>; 
@@ -227,7 +258,7 @@ class="number"> 0x40020014</span>;
 					comment déterminer ces valeurs.</p>
 				<br>
 
-				<h3 class="subtitle">1-2. Le registre GPIO_MODER</h3>
+				<h3 id="s1-2" class="subtitle">1-2. Le registre GPIO_MODER</h3>
 
 				<p>
 					Dans le petit bout de code précédent, plusieurs registres ont été
@@ -280,7 +311,8 @@ class="number"> 0x40020014</span>;
 <span class="multi-line-comment">/* 3. Un soupçon plus compliqué, PA0 en sortie (1) et PA1 à PA14 non modifiés. */</span>
 *GPIOA_MODER &= <span class="number">0xFFFFFFFE</span>;
 *GPIOA_MODER |= <span class="number">0x00000001</span>;	
-<span class="multi-line-comment">/* On positionne à zéro le premier bit (&=) puis on positionne PA0 en sortie (|=) */</span>			
+<span class="multi-line-comment">/* On positionne à zéro le premier bit (&=) puis on positionne */</span>	
+<span class="multi-line-comment">/* PA0 en sortie (|=) */</span>		
 
 </pre>
 				<br>
@@ -290,7 +322,7 @@ class="number"> 0x40020014</span>;
 					d'éplucher notre documentation 🤓.</p>
 				<br>
 
-				<h3 class="subtitle">1-3. Le registre GPIO_OTYPER</h3>
+				<h3 id="s1-3" class="subtitle">1-3. Le registre GPIO_OTYPER</h3>
 
 				<p>
 					Passons maintenant à l'explication du registre
@@ -329,7 +361,10 @@ class="number"> 0x40020014</span>;
 <span class="multi-line-comment">/* PA11 en OPEN-DRAIN, le reste en PUSH-PULL. */</span>
 *GPIOA_OTYPER = <span class="number">0x00000800</span>;
 
-<span class="multi-line-comment">/* A noter que sauf mention contraire dans la documentation, les bits non implémentés peuvent être écrits à une valeur arbitraire dans le programme. La solution ci-dessous est donc aussi valide pour positionner PA11 en OPEN-DRAIN. Cependant, par convention tacite, on utilise toujours la valeur zéro. */</span>
+<span class="multi-line-comment">/* A noter que sauf mention contraire dans la documentation, les bits non  */ </span>
+<span class="multi-line-comment">implémentéspeuvent être écrits à une valeur arbitraire dans le programme. */ </span>
+<span class="multi-line-comment">La solution ci-dessous est donc aussi valide pour positionner PA11 en OPEN-DRAIN. </span>
+<span class="multi-line-comment">Cependant, par convention tacite, on utilise toujours la valeur zéro. */</span>
 *GPIOA_OTYPER = <span class="number">0xFFFF0800</span>;
 
 </pre>
@@ -353,7 +388,7 @@ class="number"> 0x40020014</span>;
 				</p>
 				<br>
 
-				<h3 class="subtitle">1-4. Le registre GPIO_PUPDR</h3>
+				<h3 id="s1-4" class="subtitle">1-4. Le registre GPIO_PUPDR</h3>
 
 				<p>
 					Allez, revenons à nos moutons <span class="emoji">🐑</span> et
@@ -378,7 +413,7 @@ class="number"> 0x40020014</span>;
 					désactiver toutes les résistances du port.</p>
 				<br>
 
-				<h3 class="subtitle">1-5. Le registre GPIO_ODR</h3>
+				<h3 id="s1-5" class="subtitle">1-5. Le registre GPIO_ODR</h3>
 
 				<p>Passons maintenant au dernier registre, le registre
 					GPIOA_ODR. Sa description est la suivante :</p>
@@ -404,7 +439,7 @@ class="number"> 0x40020014</span>;
 				<br>
 
 
-				<h3 class="subtitle">1-6. Le registre GPIO_IDR</h3>
+				<h3 id="s1-6" class="subtitle">1-6. Le registre GPIO_IDR</h3>
 
 				<p>Les plus observateurs auront remarqué que le registre ODR est
 					dédié aux sorties numériques. Il est donc naturel de se demander si
@@ -434,14 +469,15 @@ class="number"> 0x40020014</span>;
 
 				<pre class="code">
 
-<span class="multi-line-comment">/* On réalise une lecture du registre ODR lorsque le port est configuré en sortie et que l'on souhaite positionner un port sans toucher les autres broches GPIO */</span>
-
+<span class="multi-line-comment">/* On réalise une lecture du registre ODR lorsque le port est configuré */ </span>
+<span class="multi-line-comment">/* en sortie et que l'on souhaite positionner un port sans toucher  */</span>
+<span class="multi-line-comment">/* les autres broches GPIO */</span>
 <span class="multi-line-comment">/* Lecture du port A puis activation de PA0 */</span>
 myRegister = *GPIOA_ODR;
 *GPIOA_ODR = myRegister | <span class="number">0x1</span>;
 
-<span class="multi-line-comment">/* On réalise une lecture du registre IDR lorsque le port est configuré en entrée et que l'on souhaite relire l'état d'une broche GPIO */</span>
-
+<span class="multi-line-comment">/* On réalise une lecture du registre IDR lorsque le port est configuré */ </span>
+<span class="multi-line-comment">/* en entrée et que l'on souhaite relire l'état d'une broche GPIO */</span>
 <span class="multi-line-comment">/* Lecture de PA0 */</span>
 myRegister = ( *GPIOA_IDR ) & <span class="number">0x1</span>;
 
@@ -454,7 +490,7 @@ myRegister = ( *GPIOA_IDR ) & <span class="number">0x1</span>;
 					broches du port et
 					tout ça de manière atomique. </p>
 
-				<h2>2. Le mini-quiz 👑</h2>
+				<h2 id="s2">2. Le mini-quiz 👑</h2>
 
 				<p>Bon, je pense que cet article est suffisamment dense et que nous allons nous arrêter ici 🥱. Mais avant
 					de partir,
@@ -463,7 +499,7 @@ myRegister = ( *GPIOA_IDR ) & <span class="number">0x1</span>;
 				</p>
 				<br>
 
-				<h3>2-1. Question 1</h3>
+				<h3 id="s2-1">2-1. Question 1</h3>
 				<p>Dans l'exemple de configuration de la broche PA0, j'ai déclaré les pointeurs
 					contenant l'adresse des registres avec l'attribut <span class="bold">volatile</span>. Pouvez-vous me dire
 					ce
@@ -494,7 +530,7 @@ myRegister = ( *GPIOA_IDR ) & <span class="number">0x1</span>;
 				</details>
 				<br>
 
-				<h3>2-2. Question 2</h3>
+				<h3 id="s2-2">2-2. Question 2</h3>
 				<p>Dans les exemples précédents, nous avons étudié plusieurs registres. Certain était accessibles à la fois
 					en lecture et en écriture (RW)
 					et d'autre seulement en lecture (R). Pouvez-vous me dire s'il existe d'autres types d'accès ?</p>
@@ -526,7 +562,7 @@ myRegister = ( *GPIOA_IDR ) & <span class="number">0x1</span>;
 				</details>
 				<br>
 
-				<h3>2-3. Question 3</h3>
+				<h3 id="s2-3">2-3. Question 3</h3>
 				<p>Dans notre pseudo-code, nous avons configuré la broche PA0 en sortie à l'aide du registre MODER. Si
 					j'avais souhaité la configurer en
 					entrée, sauriez-vous me dire si une écriture du registre MODER était nécessaire ?
@@ -555,7 +591,7 @@ myRegister = ( *GPIOA_IDR ) & <span class="number">0x1</span>;
 				</details>
 				<br>
 
-				<h3>2-4. Question 4</h3>
+				<h3 id="s2-4">2-4. Question 4</h3>
 				<p>A votre avis, quelle est la méthodologie faut-il adopter lorsque l'on rencontre des difficultés pour
 					faire
 					fonctionner un périphérique ?</p>
@@ -603,7 +639,7 @@ myRegister = ( *GPIOA_IDR ) & <span class="number">0x1</span>;
 					</div>
 				</details>
 
-				<h2>3. La prochaine étape</h2>
+				<h2 id="s3">3. La prochaine étape</h2>
 
 				<p>
 					Si vous êtes débutant et que vous souhaitez continuer votre apprentissage du bas niveau en bare-metal, je
@@ -635,7 +671,7 @@ myRegister = ( *GPIOA_IDR ) & <span class="number">0x1</span>;
 				</p>
 				<br>
 
-				<h2>4. En résumé</h2>
+				<h2 id="s4">4. En résumé</h2>
 
 				<p>
 					La partie manipulation de registres et <span class="bold-strong">Magic Number</span> est maintenant
@@ -694,35 +730,62 @@ myRegister = ( *GPIOA_IDR ) & <span class="number">0x1</span>;
 					manière plus générale, comment les périphériques et les mémoires
 					sont organisés. Allez, c'est parti 🚀.</p>
 				<br>
+				<nav class="pager" aria-label="Articles voisins">
+					<a href="./architecture.html"><span class="pager-label"><svg width="18" height="18" viewBox="0 0 24 24"
+								fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+								<path d="M19 12H5M11 6l-6 6 6 6" />
+							</svg> Précédent</span><span class="pager-title">L'architecture du MCU</span></a>
+					<a class="pager-next" href="./adressage.html"><span class="pager-label">Suivant <svg width="18"
+								height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+								aria-hidden="true">
+								<path d="M5 12h14M13 6l6 6-6 6" />
+							</svg></span><span class="pager-title">L'adressage du MCU</span></a>
+				</nav>
+				<a class="back-link" href="./index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="2" aria-hidden="true">
+						<path d="M19 12H5M11 6l-6 6 6 6" />
+					</svg> Retour au parcours Microcontrôleurs</a>
+			</article>
 
-			</div>
-		</section>
+			<aside class="article-aside">
+				<div class="aside-card">
+					<p class="aside-title">Dans cet article</p>
+					<nav class="toc" aria-label="Sommaire">
+						<a href="#s1">1. Les registres</a>
+						<a href="#s1-1" class="is-sub">1-1. Un premier pas avec les registres</a>
+						<a href="#s1-2" class="is-sub">1-2. Le registre GPIO_MODER</a>
+						<a href="#s1-3" class="is-sub">1-3. Le registre GPIO_OTYPER</a>
+						<a href="#s1-4" class="is-sub">1-4. Le registre GPIO_PUPDR</a>
+						<a href="#s1-5" class="is-sub">1-5. Le registre GPIO_ODR</a>
+						<a href="#s1-6" class="is-sub">1-6. Le registre GPIO_IDR</a>
+						<a href="#s2">2. Le mini-quiz 👑</a>
+						<a href="#s2-1" class="is-sub">2-1. Question 1</a>
+						<a href="#s2-2" class="is-sub">2-2. Question 2</a>
+						<a href="#s2-3" class="is-sub">2-3. Question 3</a>
+						<a href="#s2-4" class="is-sub">2-4. Question 4</a>
+						<a href="#s3">3. La prochaine étape</a>
+						<a href="#s4">4. En résumé</a>
+					</nav>
+				</div>
+			</aside>
 
-		<section>
-			<div class="button-article">
-				<a href="architecture.html">
-					<div>
-						<p>&lt;</p>
-						<p>L'architecture du MCU</p>
-					</div>
-				</a> <a href="adressage.html">
-					<div>
-						<p>L'adressage du MCU</p>
-						<p>></p>
-					</div>
-				</a>
-			</div>
-		</section>
+		</div>
 
 	</main>
 
-	<footer>
-		<div>
-			<p>La Fabrique du MCU.</p>
-			<p>Copyright © 2024-2026, All rights reserved.</p>
+	<footer class="site-footer">
+		<div class="wrap">
+			<p>La Fabrique du MCU · Copyright © 2024-2026</p>
+			<nav class="footer-nav" aria-label="Pied de page">
+				<a href="../mcu/index.html">Microcontrôleurs</a>
+				<a href="../rtos/index.html">Noyau Mk</a>
+				<!--a href="../electrique/index.html">Électronique</a-->
+				<!--a href="../code-externe/index.html">Loader</a-->
+				<a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+				<a href="../contact/contact.html">Contact</a>
+			</nav>
 		</div>
 	</footer>
-
 </body>
 
 </html>

@@ -1,0 +1,163 @@
+.contact {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: flex-start;
+   gap: 40px;
+   padding-bottom: 72px;
+}
+
+.contact-main {
+   flex: 2 1 520px;
+   min-width: 0;
+}
+
+.contact-hint {
+   margin: -8px 0 20px;
+   color: var(--text-muted);
+   font-size: 17px;
+}
+
+/* ************************************************************************** */
+/* Sujets                                                                     */
+
+.topics {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+   gap: 16px;
+}
+
+.topic {
+   display: flex;
+   flex-direction: column;
+   gap: 8px;
+   padding: 22px 24px;
+   background: var(--surface);
+   border: 1px solid var(--line);
+   border-radius: var(--radius);
+   color: var(--text);
+   transition: border-color 0.15s ease;
+}
+
+.topic:hover {
+   border-color: var(--green);
+   color: var(--text);
+}
+
+.topic svg {
+   margin-bottom: 4px;
+}
+
+.topic-title {
+   color: var(--white);
+   font-size: 21px;
+   font-weight: 600;
+   line-height: 1.25;
+}
+
+.topic-text {
+   color: var(--text-muted);
+   font-size: 16px;
+   line-height: 1.45;
+}
+
+/* ************************************************************************** */
+/* Conseils pour un signalement                                               */
+
+.tips {
+   margin-top: 32px;
+   padding: 26px 28px;
+   background: #181a1c;
+   border: 1px solid var(--line);
+   border-left: 3px solid var(--orange);
+   border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.tips h2 {
+   margin-bottom: 8px;
+   color: var(--white);
+   font-size: 24px;
+   font-weight: 700;
+}
+
+.tips p {
+   margin-bottom: 12px;
+   color: var(--text-soft);
+   font-size: 18px;
+   line-height: 1.5;
+}
+
+.tips ul {
+   padding-left: 22px;
+   list-style: disc;
+   color: #d6d6d6;
+   font-size: 18px;
+   line-height: 1.6;
+}
+
+.tips li::marker {
+   color: var(--orange);
+}
+
+.tips strong {
+   color: var(--white);
+   font-weight: 600;
+}
+
+/* ************************************************************************** */
+/* Carte d'adresse                                                            */
+
+.contact-card {
+   flex: 1 1 320px;
+   min-width: 0;
+   padding: 30px 28px;
+   background: var(--surface);
+   border: 1px solid var(--line);
+   border-radius: var(--radius);
+}
+
+.contact-card h2 {
+   margin: 6px 0 20px;
+   font-size: 24px;
+   font-weight: 700;
+   line-height: 1.25;
+}
+
+.contact-card h2 a {
+   color: var(--white);
+}
+
+.contact-card h2 a:hover {
+   color: var(--green-light);
+}
+
+.contact-note {
+   margin: 16px 0 20px;
+   color: var(--text-muted);
+   font-size: 16px;
+   line-height: 1.5;
+}
+
+.contact-sep {
+   margin: 28px 0 24px;
+   border-top: 1px solid var(--line);
+}
+
+.contact-card .button {
+   text-align: center;
+}
+
+@media screen and (max-width: 640px) {
+   .contact-card {
+      padding: 24px 20px;
+   }
+
+   .tips {
+      padding: 22px 20px;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .topic {
+      transition: none;
+   }
+}

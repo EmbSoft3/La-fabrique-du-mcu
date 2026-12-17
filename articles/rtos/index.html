@@ -5,287 +5,303 @@
    <meta charset="utf-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <meta name="description"
-      content="Documentation complète de l'API du noyau Mk (Cortex-M7) : fonctionnement, tâches, synchronisation, pools mémoire, MPU, callbacks et plus encore.">
-   <title>Documentation du noyau Mk</title>
+      content="Documentation complète du noyau Mk (Cortex-M7) : fonctionnement, tâches, synchronisation, pools mémoire, MPU, callbacks et plus encore.">
+   <title>Le système d'exploitation Mk | La Fabrique du MCU</title>
    <link rel="icon" type="image/png" href="../../favicon.png">
-   <link rel="preload" href="../../assets/fonts/NotoColorEmoji-Regular.woff2" as="font" type="font/woff2" crossorigin>
    <link rel="canonical" href="https://lafabriquedumcu.com/articles/rtos/index.html">
-   <link href="../../assets/css/style.css" rel="stylesheet">
-   <link href="../../assets/css/template.css" rel="stylesheet">
-   <link href="../../assets/css/mk.css" rel="stylesheet">
-   <link href="../../assets/css/code.css" rel="stylesheet">
    <link href="../../assets/css/fonts.css" rel="stylesheet">
+   <link href="../../assets/css/home.css" rel="stylesheet">
+   <link href="../../assets/css/parcours.css" rel="stylesheet">
 </head>
 
 <body>
-   <header>
-      <div>
-         <a href="../../index.html"><span>✔ </span>La Fabrique du MCU</a>
-      </div>
-      <div class="onglet">
-         <nav>
-            <a href="./index.html">MK</a>
+   <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+   <header class="site-header">
+      <div class="wrap">
+         <a class="logo" href="../../index.html">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+               aria-hidden="true">
+               <rect x="6" y="6" width="12" height="12" rx="1" />
+               <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+            </svg>
+            La Fabrique du MCU
+         </a>
+         <nav class="site-nav" aria-label="Navigation principale">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html" aria-current="page">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <!--a href="../code-externe/index.html">Code externe</a-->
             <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href="../contact/contact.html">Contact</a>
-            <a href="./api.html"> 🔍</a>
+            <a class="search-link" href="../rtos/api.html" aria-label="Rechercher dans la documentation">
+               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+                  aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-4-4" />
+               </svg>
+            </a>
          </nav>
       </div>
    </header>
 
-   <main>
-      <section class="mk">
-         <div>
-            <p>
-               <span class="bold-strong">Mk</span> est un système d'exploitation temps réel (RTOS) ciblant les
-               microcontrôleurs <span class="bold-strong">STM32F7</span> (cœur <span class="bold-strong">ARM
-                  Cortex-M7</span>). Cette page présente
-               l'ensemble des <span class="bold-strong">API</span> développées pour
-               ce système d'exploitation.
-            </p>
-            <br>
-            <div class="api-grid">
-               <a href="./architecture.html" class="api-link"><b>
-                     <h2 class="link">✔ Architecture et caractéristiques du noyau</h2>
-                  </b>
-                  <span class="api-description">Cet article présente l'architecture et les fonctionnalités du noyau
-                     temps réel <span class="bold-strong">Mk</span>. Il présente le fonctionnement de l'ordonnanceur,
-                     la
-                     gestion de la mémoire, le modèle de
-                     privilège/isolation via la MPU, le support de la FPU, la gestion des interruptions, les
-                     primitives
-                     de synchronisation et le mécanisme d'appels
-                     système par interruption SVC.
-                  </span>
-               </a>
-            </div>
+   <main id="contenu">
 
-            <div class="api-grid">
-               <a href="./download.html" class="api-link"><b>
-                     <h2 class="link">✔ Télécharger et compiler le noyau</h2>
-                  </b>
-                  <span class="api-description">Cet article détaille la méthodologie à utiliser pour prendre en main
-                     le
-                     noyau Mk. Il se concentre sur l'installation des logiciels (chaîne de compilation GNU Arm,
-                     CMake,
-                     Ninja,
-                     J-Link),
-                     la récupération du code source sur GitHub, la compilation sous VS Code,
-                     et la génération des fichiers binaires (.elf, .map).
-                  </span>
-               </a>
-            </div>
+      <section class="wrap page-head" aria-labelledby="titre-page">
+         <nav class="crumb" aria-label="Fil d'Ariane"><a href="../../index.html">Accueil</a> › <span
+               aria-current="page">Le système d'exploitation Mk</span></nav>
+         <h1 id="titre-page">Le système d'exploitation Mk</h1>
+         <p class="page-lead">Mk est un système d'exploitation temps réel (RTOS) pour les microcontrôleurs STM32F7 (ARM
+            Cortex-M7). Cette page contient le guide d'utilisation de toute l'API.</p>
+         <div class="actions">
+            <a class="button button-primary" href="./download.html">Télécharger et compiler</a>
+            <a class="button button-outline" href="https://github.com/EmbSoft3" target="_blank"
+               rel="noopener noreferrer">Voir le code sur GitHub</a>
+         </div>
+         <div class="progress">
+            <div class="progress-head"><span>Difficulté du parcours</span><strong>Modérée</strong></div>
+            <div class="progress-bar" role="progressbar" aria-label="Articles publiés" aria-valuemin="0"
+               aria-valuemax="8" aria-valuenow="3"><span style="width: 45%"></span></div>
+         </div>
+      </section>
 
-            <div class="api-grid">
-               <a href="./kernel.html" class="api-link"><b>
-                     <h2 class="link">✔ Initialiser et configurer le noyau</h2>
-                  </b>
-                  <span class="api-description">Cet article présente la séquence d'initialisation du noyau
-                     (modes FPU/flottant et pile principale), la configuration de la tâche de repos, le démarrage et
-                     le
-                     réglage du timer système, ainsi que les
-                     mécanismes de lecture du tick système, d'arrêt et de redémarrage du noyau.
-                  </span>
-               </a>
-            </div>
+      <section class="wrap section" aria-labelledby="titre-guide">
+         <h2 class="section-title" id="titre-guide">Guide d'utilisation du noyau</h2>
+         <p class="guide-note">Les numéros indiquent l'ordre du guide, de l'architecture aux appels système.</p>
+         <div class="groups">
 
-            <div class="api-grid">
-               <a href="./task.html" class="api-link"><b>
-                     <h2 class="link">✔ Créer et manipuler des tâches</h2>
-                  </b>
-                  <span class="api-description">Cet article explique comment créer et piloter les tâches du noyau,
-                     comment allouer une pile, configurer ou récupérer les attributs d'une tâche, changer la
-                     priorité,
-                     suspendre, redémarrer ou temporiser une tâche.
+            <details class="group" open>
+               <summary>
+                  <span class="group-head"><span class="card-kicker">Prise en main</span>
+                     <h3>Démarrer</h3>
                   </span>
-               </a>
-            </div>
+                  <span class="group-count">4 articles<svg class="chevron" width="20" height="20" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M6 15l6-6 6 6" />
+                     </svg></span>
+               </summary>
+               <ul class="rows">
+                  <li><a class="row" href="./architecture.html"><span class="row-num">1</span><span
+                           class="row-body"><span class="row-title">Architecture et caractéristiques du
+                              noyau</span><span class="row-desc">Cet article présente l'architecture et les
+                              fonctionnalités du noyau temps réel Mk</span></span><svg class="arrow" width="18"
+                           height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                           aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+                  <li><a class="row" href="./download.html"><span class="row-num">2</span><span class="row-body"><span
+                              class="row-title">Télécharger et compiler le noyau</span><span class="row-desc">Cet
+                              article détaille la méthodologie à utiliser pour prendre en main le noyau Mk. Il se
+                              concentre sur l'installation des logiciels (chaîne de compilation GNU Arm, CMake, Ninja,
+                              J-Link), la récupération du code source sur GitHub, la compilation sous VS Code, et la
+                              génération des fichiers binaires (.elf, .map).</span></span><svg class="arrow" width="18"
+                           height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                           aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+                  <li><a class="row" href="./kernel.html"><span class="row-num">3</span><span class="row-body"><span
+                              class="row-title">Initialiser et configurer le noyau</span><span class="row-desc">Cet
+                              article présente la séquence d'initialisation du noyau (modes FPU/flottant et pile
+                              principale), la configuration de la tâche de repos, le démarrage et le réglage du timer
+                              système, ainsi que les mécanismes de lecture du tick système, d'arrêt et de redémarrage du
+                              noyau.</span></span><svg class="arrow" width="18" height="18" viewBox="0 0 24 24"
+                           fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+                  <li><a class="row" href="./task.html"><span class="row-num">4</span><span class="row-body"><span
+                              class="row-title">Créer et manipuler des tâches</span><span class="row-desc">Cet article
+                              explique comment créer et piloter les tâches du noyau, comment allouer une pile,
+                              configurer ou récupérer les attributs d'une tâche, changer la priorité, suspendre,
+                              redémarrer ou temporiser une tâche.</span></span><svg class="arrow" width="18" height="18"
+                           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+               </ul>
+            </details>
 
-            <div class="api-grid">
-               <a href="./mpu_settings.html" class="api-link"><b>
-                     <h2 class="link">✔ Le modèle de protection de Mk</h2>
-                  </b>
-                  <span class="api-description">Cet article détaille le modèle de protection du noyau Mk (isolation
-                     entre modes privilégié et non privilégié), le paramétrage des régions de la MPU en adéquation
-                     avec
-                     le fichier d'édition de lien, la protection des périphériques et la détection logicielle des
-                     accès
-                     non autorisés.
+            <details class="group is-orange" open>
+               <summary>
+                  <span class="group-head"><span class="card-kicker">Isoler et protéger</span>
+                     <h3>Mémoire et protection</h3>
                   </span>
-               </a>
-            </div>
+                  <span class="group-count">3 articles<svg class="chevron" width="20" height="20" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M6 15l6-6 6 6" />
+                     </svg></span>
+               </summary>
+               <ul class="rows">
+                  <li><a class="row" href="./mpu_settings.html"><span class="row-num">5</span><span
+                           class="row-body"><span class="row-title">Le modèle de protection de Mk</span><span
+                              class="row-desc">Cet article détaille le modèle de protection du noyau Mk (isolation entre
+                              modes privilégié et non privilégié), le paramétrage des régions de la MPU en adéquation
+                              avec le fichier d'édition de lien, la protection des périphériques et la détection
+                              logicielle des accès non autorisés.</span></span><svg class="arrow" width="18" height="18"
+                           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+                  <li><a class="row" href="./mpu.html"><span class="row-num">6</span><span class="row-body"><span
+                              class="row-title">Protéger son programme avec Mk</span><span class="row-desc">Cet article
+                              présente l'utilisation du modèle de protection de Mk</span></span><svg class="arrow"
+                           width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                           aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+                  <li><a class="row" href="./pool.html"><span class="row-num">7</span><span class="row-body"><span
+                              class="row-title">Allouer des blocs de taille fixe avec les Pools</span><span
+                              class="row-desc">Cet article détaille le fonctionnement et l'utilisation des pools de
+                              Mk</span></span><svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                           stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+               </ul>
+            </details>
 
-            <div class="api-grid">
-               <a href="./mpu.html" class="api-link"><b>
-                     <h2 class="link">✔ Protéger son programme avec Mk</h2>
-                  </b>
-                  <span class="api-description">Cet article présente l'utilisation du modèle de
-                     protection de <span class="bold-strong">Mk</span>. Il détaille le placement des variables dans
-                     la
-                     mémoire, la création des tâches
-                     privilégiées, le partage des données et la gestion des erreurs
-                     de permissions.
+            <details class="group" open>
+               <summary>
+                  <span class="group-head"><span class="card-kicker">Partager le processeur</span>
+                     <h3>Synchronisation et communication</h3>
                   </span>
-               </a>
-            </div>
+                  <span class="group-count">4 articles<svg class="chevron" width="20" height="20" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M6 15l6-6 6 6" />
+                     </svg></span>
+               </summary>
+               <ul class="rows">
+                  <li><a class="row" href="./mail.html"><span class="row-num">8</span><span class="row-body"><span
+                              class="row-title">Communiquer avec les boîtes de messages</span><span class="row-desc">Cet
+                              article présente le fonctionnement et l'utilisation des boîtes de messages de
+                              Mk</span></span><svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                           stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+                  <li><a class="row" href="./semaphore.html"><span class="row-num">9</span><span class="row-body"><span
+                              class="row-title">Partager les ressources critiques avec les Sémaphores</span><span
+                              class="row-desc">Cet article explique le fonctionnement et l'utilisation des sémaphores.
+                              Il détaille l'utilisation des jetons, la distinction entre sémaphores binaires et
+                              sémaphore à compteur, la limitation de l'accès simultané à une ressource et la
+                              synchronisation entre tâches et vecteur d'interruption.</span></span><svg class="arrow"
+                           width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                           aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+                  <li><a class="row" href="./mutex.html"><span class="row-num">10</span><span class="row-body"><span
+                              class="row-title">Prévenir les accès concurrents avec les Mutex</span><span
+                              class="row-desc">Cet article présente le fonctionnement et l'utilisation des mutex. Il
+                              détaille la notion de propriétaire, la résolution des inversions de priorité, l'héritage
+                              de priorité et la protection des mutex via le modèle de privilège du
+                              noyau.</span></span><svg class="arrow" width="18" height="18" viewBox="0 0 24 24"
+                           fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+                  <li><a class="row" href="./event.html"><span class="row-num">11</span><span class="row-body"><span
+                              class="row-title">Synchroniser les tâches avec les champs d'événements</span><span
+                              class="row-desc">Cet article montre le fonctionnement et l'utilisation des champs
+                              d'événements de Mk</span></span><svg class="arrow" width="18" height="18"
+                           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+               </ul>
+            </details>
 
-            <div class="api-grid">
-               <a href="./pool.html" class="api-link"><b>
-                     <h2 class="link">✔ Allouer des blocs de taille fixe avec les Pools</h2>
-                  </b>
-                  <span class="api-description">Cet article détaille le fonctionnement et l'utilisation des pools
-                     de <span class="bold-strong">Mk</span>. Il présente le chaînage des blocs en mémoire, les
-                     mécanismes d'allocation et de désallocation de blocs, les risques liés à une double
-                     désallocation, et la protection des pools
-                     via le modèle de privilège du noyau.
+            <details class="group is-orange" open>
+               <summary>
+                  <span class="group-head"><span class="card-kicker">Explorer le noyau</span>
+                     <h3>Les tâches et le noyau</h3>
                   </span>
-               </a>
-            </div>
+                  <span class="group-count">4 articles<svg class="chevron" width="20" height="20" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M6 15l6-6 6 6" />
+                     </svg></span>
+               </summary>
+               <ul class="rows">
+                  <li><a class="row" href="./callback.html"><span class="row-num">12</span><span class="row-body"><span
+                              class="row-title">Différer l'exécution des fonctions avec les Callbacks</span><span
+                              class="row-desc">Cet article présente les fonctions de rappel. Il détaille leur
+                              fonctionnement, les principes de l'exécution différée et comment attendre la fin de
+                              l'exécution d'une ou plusieurs de ces fonctions. Il se termine par la présentation des
+                              mécanismes à mettre en œuvre pour créer une API de fonctions synchrones ou
+                              asynchrones.</span></span><svg class="arrow" width="18" height="18" viewBox="0 0 24 24"
+                           fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+                  <li><a class="row" href="./handler.html"><span class="row-num">13</span><span class="row-body"><span
+                              class="row-title">Traiter les erreurs avec les gestionnaires</span><span
+                              class="row-desc">Cet article présente le mécanisme de gestion des erreurs du noyau
+                              Mk</span></span><svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                           stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+                  <li><a class="row" href="./ownership.html"><span class="row-num">14</span><span class="row-body"><span
+                              class="row-title">La propriété, les tâches et les objets de synchronisation</span><span
+                              class="row-desc">Cet article présente la notion de propriété du noyau. Il détaille les
+                              champs owner</span></span><svg class="arrow" width="18" height="18" viewBox="0 0 24 24"
+                           fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+                  <li><a class="row" href="./load.html"><span class="row-num">15</span><span class="row-body"><span
+                              class="row-title">Mesurer le temps de charge CPU des tâches</span><span
+                              class="row-desc">Cet article décrit le calcul du taux de charge CPU</span></span><svg
+                           class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                           stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+               </ul>
+            </details>
 
-            <div class="api-grid">
-               <a href="./mail.html" class="api-link"><b>
-                     <h2 class="link">✔ Communiquer avec les boîtes de messages</h2>
-                  </b>
-                  <span class="api-description">Cet article présente le fonctionnement et l'utilisation des boîtes de
-                     messages de <span class="bold-strong">Mk</span>. Il détaille le mécanisme d'échange de
-                     données entre tâches, le transfert par copie ou par référence et
-                     l'utilisation des boîtes depuis un vecteur d'interruption.
+            <details class="group" open>
+               <summary>
+                  <span class="group-head"><span class="card-kicker">Adapter le noyau</span>
+                     <h3>Aller plus loin</h3>
                   </span>
-               </a>
-            </div>
-
-            <div class="api-grid">
-               <a href="./semaphore.html" class="api-link"><b>
-                     <h2 class="link">✔ Partager les ressources critiques avec les Sémaphores</h2>
-                  </b>
-                  <span class="api-description">Cet article explique le fonctionnement et l'utilisation des sémaphores.
-                     Il détaille l'utilisation des jetons, la distinction entre
-                     sémaphores binaires et sémaphore à compteur, la limitation de l'accès simultané à une ressource et
-                     la
-                     synchronisation entre tâches et vecteur d'interruption.
-                  </span>
-               </a>
-            </div>
-
-            <div class="api-grid">
-               <a href="./mutex.html" class="api-link"><b>
-                     <h2 class="link">✔ Prévenir les accès concurrents avec les Mutex</h2>
-                  </b>
-                  <span class="api-description">Cet article présente le fonctionnement et l'utilisation des mutex. Il
-                     détaille la notion de propriétaire, la résolution des inversions de priorité, l'héritage de
-                     priorité
-                     et la protection des mutex via le modèle de privilège du noyau.
-                  </span>
-               </a>
-            </div>
-
-            <div class="api-grid">
-               <a href="./event.html" class="api-link"><b>
-                     <h2 class="link">✔ Synchroniser les tâches avec les champs d'événements</h2>
-                  </b>
-                  <span class="api-description">Cet article montre le fonctionnement et l'utilisation des champs
-                     d'événements de <span class="bold-strong">Mk</span>. Il détaille l'attente sur conditions multiples
-                     (AND/OR), le positionnement et la remise à zéro des événements et la synchronisation des tâches
-                     avec les vecteurs d'interruption.
-                  </span>
-               </a>
-            </div>
-
-            <div class="api-grid">
-               <a href="./callback.html" class="api-link"><b>
-                     <h2 class="link">✔ Différer l'exécution des fonctions avec les Callbacks</h2>
-                  </b>
-                  <span class="api-description">Cet article présente les fonctions
-                     de rappel. Il détaille leur fonctionnement, les principes de l'exécution différée et comment
-                     attendre la
-                     fin de l'exécution d'une ou plusieurs de ces fonctions. Il se termine par la présentation des
-                     mécanismes à mettre en œuvre pour créer une API de fonctions synchrones ou asynchrones.
-                  </span>
-               </a>
-            </div>
-
-            <div class="api-grid">
-               <a href="./handler.html" class="api-link"><b>
-                     <h2 class="link">✔ Traiter les erreurs avec les gestionnaires</h2>
-                  </b>
-                  <span class="api-description">Cet article présente le mécanisme de gestion des erreurs
-                     du noyau <span class="bold-strong">Mk</span>. Il détaille le traitement des exceptions matérielles
-                     et des
-                     erreurs détectées par le noyau, puis les moyens à mettre en œuvre pour personnaliser les
-                     gestionnaires.
-                  </span>
-               </a>
-            </div>
-
-            <div class="api-grid">
-               <a href="./ownership.html" class="api-link"><b>
-                     <h2 class="link">✔ La propriété, les tâches et les objets de synchronisation</h2>
-                  </b>
-                  <span class="api-description">Cet article présente la notion de propriété du noyau. Il détaille les
-                     champs <span class="bold-strong">owner</span> des tâches et <span
-                        class="bold-strong">createByAddr</span> des objets de synchronisation,
-                     l'héritage des propriétaires ainsi que la manière
-                     d'identifier les tâches et les objets appartenant à une même application.
-                  </span>
-               </a>
-            </div>
-
-            <div class="api-grid">
-               <a href="./load.html" class="api-link"><b>
-                     <h2 class="link">✔ Mesurer le temps de charge CPU des tâches</h2>
-                  </b>
-                  <span class="api-description">Cet article décrit le calcul du taux de charge <span
-                        class="bold-strong">CPU</span> du
-                     noyau. Il
-                     détaille l'algorithme utilisé, la
-                     publication périodique des résultats, ses limites ainsi que la récupération du taux de charge <span
-                        class="bold-strong">CPU</span> d'une
-                     tâche par
-                     une application.
-                  </span>
-               </a>
-            </div>
-
-            <div class="api-grid">
-               <a href="./syscall.html" class="api-link"><b>
-                     <h2 class="link">✔ Modifier le noyau et créer des appels système</h2>
-                  </b>
-                  <span class="api-description">Cet article présente les mécanismes essentiels du noyau
-                     <span class="bold-strong">Mk</span> pour le modifier facilement. Il détaille comment se
-                     prémunir des accès
-                     concurrents, la
-                     structure des requêtes <span class="bold-strong">SVC</span>, le déroulement d'un appel
-                     système et la méthodologie à appliquer pour en créer un.
-                  </span>
-               </a>
-            </div>
-
-            <div class="api-grid">
-               <a href="./synchronisation.html" class="api-link"><b>
-                     <h2 class="link">✔ La synchronisation des tâches</h2>
-                  </b>
-                  <span class="api-description">Cet article décrit le mécanisme générique de blocage et de réveil des
-                     tâches
-                     utilisé par les objets de synchronisation du noyau. Il détaille
-                     le
-                     rôle des fonctions <span class="bold-strong">mk_call_synchronise</span>, <span
-                        class="bold-strong">mk_call_block</span> et <span class="bold-strong">mk_call_unblock</span>, la
-                     disposition mémoire imposée aux objets, le prototype des fonctions de synchronisation et le
-                     processus à appliquer pour créer un objet de synchronisation.
-                  </span>
-               </a>
-            </div>
+                  <span class="group-count">3 articles<svg class="chevron" width="20" height="20" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M6 15l6-6 6 6" />
+                     </svg></span>
+               </summary>
+               <ul class="rows">
+                  <li><a class="row" href="./syscall.html"><span class="row-num">16</span><span class="row-body"><span
+                              class="row-title">Modifier le noyau et créer des appels système</span><span
+                              class="row-desc">Cet article présente les mécanismes essentiels du noyau
+                              Mk</span></span><svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                           stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+                  <li><a class="row" href="./synchronisation.html"><span class="row-num">17</span><span
+                           class="row-body"><span class="row-title">La synchronisation des tâches</span><span
+                              class="row-desc">Cet article décrit le mécanisme générique de blocage et de réveil des
+                              tâches utilisé par les objets de synchronisation du noyau. Il détaille le rôle des
+                              fonctions mk_call_synchronise</span></span><svg class="arrow" width="18" height="18"
+                           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+                  <li><a class="row" href="../progress/progress.html"><span class="row-num">18</span><span
+                           class="row-body"><span class="row-title">L'ordonnancement et le registre de
+                              priorité</span><span class="row-desc">Cet article décrit le
+                              fonctionnement de l'ordonnanceur et la méthode utilisée pour sélectionner la tâche de plus
+                              haute priorité.
+                              Mk</span></span><span class="pill pill-soon">À venir</span>
+                     </a></li>
+               </ul>
+            </details>
 
          </div>
       </section>
+
    </main>
 
-   <footer>
-      <div>
-         <p>La Fabrique du MCU.</p>
-         <p>Copyright © 2024-2026, All rights reserved.</p>
+   <footer class="site-footer">
+      <div class="wrap">
+         <p>La Fabrique du MCU · Copyright © 2024-2026</p>
+         <nav class="footer-nav" aria-label="Pied de page">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <!--a href="../code-externe/index.html">Code externe</a-->
+            <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="../contact/contact.html">Contact</a>
+         </nav>
       </div>
    </footer>
-
 </body>
 
 </html>

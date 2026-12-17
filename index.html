@@ -29,8 +29,8 @@
 			<nav class="site-nav" aria-label="Navigation principale">
 				<a href="articles/mcu/index.html">Microcontrôleurs</a>
 				<a href="articles/rtos/index.html">RTOS</a>
-				<a href="articles/electronique/index.html">Électronique</a>
-				<a href="articles/code-externe/index.html">Loader</a>
+				<!--a href="articles/electronique/index.html">Électronique</a-->
+				<!--a href="articles/code-externe/index.html">Loader</a-->
 				<a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
 				<a href="articles/contact/contact.html">Contact</a>
 				<a class="search-link" href="articles/rtos/api.html" aria-label="Rechercher dans la documentation">
@@ -70,7 +70,7 @@
 			<div class="facts-grid">
 				<div class="fact"><strong>STM32</strong><span>Études approfondies</span></div>
 				<div class="fact"><strong>Mk</strong><span>Un noyau temps réel éducatif</span></div>
-				<div class="fact"><strong>Code sur GitHub</strong><span>Licence open source</span></div>
+				<div class="fact"><strong>Code</strong><span>Licence open source</span></div>
 				<div class="fact"><strong>100 % français</strong><span>De la conception à la réalisation</span></div>
 			</div>
 		</section>
@@ -91,7 +91,7 @@
 						</svg>
 					</div>
 					<div class="card-body">
-						<p class="card-kicker is-orange">Section 1</p>
+						<p class="card-kicker is-orange">Parcours 1</p>
 						<h3>Les microcontrôleurs</h3>
 						<p>Description du fonctionnement interne d'un MCU, de l'architecture à la mémoire en passant par les
 							registres.</p>
@@ -116,7 +116,7 @@
 						</svg>
 					</div>
 					<div class="card-body">
-						<p class="card-kicker is-orange">Section 2</p>
+						<p class="card-kicker is-orange">Parcours 2</p>
 						<h3>Le système d'exploitation Mk</h3>
 						<p>Documentation officielle du noyau temps réel, présentation de l'architecture, du fonctionnement et
 							description de l'API.</p>
@@ -130,7 +130,30 @@
 					</div>
 				</a>
 
-				<a class="card" href="articles/electronique/index.html">
+				<!--a class="card" href="articles/code-externe/index.html">
+					<div class="card-visual">
+						<svg width="140" height="90" viewBox="0 0 140 90" fill="none" stroke="#2bbc8a" stroke-width="2"
+							aria-hidden="true">
+							<rect x="58" y="12" width="74" height="66" rx="4" stroke-dasharray="5 4" />
+							<path d="M8 45h38M36 37l10 8-10 8" stroke="#e48b49" />
+							<path d="M72 32h46M72 45h30M72 58h40" />
+						</svg>
+					</div>
+					<div class="card-body">
+						<p class="card-kicker is-orange">Parcours 3</p>
+						<h3>Exécution de code externe</h3>
+						<p>Charger et exécuter du code depuis un média externe, les résolutions de symboles et la
+							relocation.</p>
+						<ul class="tags">
+							<li>Chargement</li>
+							<li>Compilation</li>
+							<li>Édition de liens</li>
+						</ul>
+						<span class="card-link">Découvrir la section →</span>
+					</div>
+				</a-->
+
+				<!--a class="card" href="articles/electronique/index.html">
 					<div class="card-visual">
 						<svg width="150" height="90" viewBox="0 0 150 90" fill="none" stroke="#e48b49" stroke-width="2"
 							aria-hidden="true">
@@ -142,7 +165,7 @@
 						</svg>
 					</div>
 					<div class="card-body">
-						<p class="card-kicker is-orange">Section 3</p>
+						<p class="card-kicker is-orange">Parcours 4</p>
 						<h3>Électronique</h3>
 						<p>Explication du matériel autour du microcontrôleur, l'essentiel à connaître pour démarrer dans les
 							systèmes embarqués.</p>
@@ -153,30 +176,7 @@
 						</ul>
 						<span class="card-link">Découvrir la section →</span>
 					</div>
-				</a>
-
-				<a class="card" href="articles/code-externe/index.html">
-					<div class="card-visual">
-						<svg width="140" height="90" viewBox="0 0 140 90" fill="none" stroke="#2bbc8a" stroke-width="2"
-							aria-hidden="true">
-							<rect x="58" y="12" width="74" height="66" rx="4" stroke-dasharray="5 4" />
-							<path d="M8 45h38M36 37l10 8-10 8" stroke="#e48b49" />
-							<path d="M72 32h46M72 45h30M72 58h40" />
-						</svg>
-					</div>
-					<div class="card-body">
-						<p class="card-kicker is-orange">Section 4</p>
-						<h3>Exécution de code externe</h3>
-						<p>Charger et exécuter du code depuis un média externe, les résolutions de symboles et la
-							relocation.</p>
-						<ul class="tags">
-							<li>Chargement</li>
-							<li>Compilation</li>
-							<li>Édition de liens</li>
-						</ul>
-						<span class="card-link">Découvrir la section →</span>
-					</div>
-				</a>
+				</a-->
 
 			</div>
 		</section>
@@ -186,11 +186,28 @@
 			<div>
 				<h2 class="section-title">Dernières publications</h2>
 				<ul class="post-list">
-					<li><a href="articles/rtos/mpu.html"><span>Protéger son programme avec Mk</span><small>Mk</small></a>
+					<li><a href="articles/rtos/load.html"><span>Mesurer le temps de charge
+								CPU</span><small>[2026-11-23]</small></a>
 					</li>
+					<li><a href="articles/rtos/mpu_settings.html"><span>Modifier le noyau et créer des appels
+								système</span><small>[2026-11-24]</small></a></li>
+					<li><a href="articles/mcu/adressage.html"><span>La synchronisation des
+								tâches</span><small>[2026-11-24]</small></a></li>
+				</ul>
+			</div>
+
+
+			<div>
+				<h2 class="section-title">Notre sélection</h2>
+				<ul class="post-list">
 					<li><a href="articles/rtos/mpu_settings.html"><span>Le modèle de protection de
-								Mk</span><small>Mk</small></a></li>
-					<li><a href="articles/mcu/adressage.html"><span>L'adressage du MCU</span><small>MCU</small></a></li>
+								Mk</span><small>[2026-10-08]</small></a></li>
+					<li><a href="articles/rtos/mpu.html"><span>Protéger son programme avec
+								Mk</span><small>[2026-10-14]</small></a>
+					</li>
+					<li><a href="articles/mcu/architecture.html"><span>L'architecture du
+								MCU</span><small>[2026-09-15]</small></a>
+					</li>
 				</ul>
 			</div>
 			<!--<div class="audience">
@@ -229,8 +246,8 @@
 			<nav class="footer-nav" aria-label="Pied de page">
 				<a href="articles/mcu/index.html">Microcontrôleurs</a>
 				<a href="articles/rtos/index.html">RTOS</a>
-				<a href="articles/electronique/index.html">Électronique</a>
-				<a href="articles/code-externe/index.html">Loader</a>
+				<!--a href="articles/electronique/index.html">Électronique</a-->
+				<!--a href="articles/code-externe/index.html">Loader</a-->
 				<a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
 				<a href="articles/contact/contact.html">Contact</a>
 			</nav>

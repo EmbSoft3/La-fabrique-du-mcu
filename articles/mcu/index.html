@@ -4,112 +4,159 @@
 <head>
    <meta charset="utf-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <meta name="description" content="">
-   <title>Documentation du noyau Mk</title>
+   <meta name="description"
+      content="Le fonctionnement interne d'un microcontrôleur ARM Cortex-M7 (STM32F746NG) : architecture, registres, adressage, cache, DMA, MPU et FPU.">
+   <title>Les microcontrôleurs | La Fabrique du MCU</title>
    <link rel="icon" type="image/png" href="../../favicon.png">
-   <link rel="preload" href="../../assets/fonts/NotoColorEmoji-Regular.woff2" as="font" type="font/woff2" crossorigin>
    <link rel="canonical" href="https://lafabriquedumcu.com/articles/mcu/index.html">
-   <link href="../../assets/css/style.css" rel="stylesheet">
-   <link href="../../assets/css/template.css" rel="stylesheet">
-   <link href="../../assets/css/mk.css" rel="stylesheet">
-   <link href="../../assets/css/code.css" rel="stylesheet">
    <link href="../../assets/css/fonts.css" rel="stylesheet">
+   <link href="../../assets/css/home.css" rel="stylesheet">
+   <link href="../../assets/css/parcours.css" rel="stylesheet">
 </head>
 
 <body>
-   <header>
-      <div>
-         <a href="../../index.html"><span>✔ </span>La Fabrique du MCU</a>
-      </div>
-      <div class="onglet">
-         <nav>
-            <a href="../rtos/index.html">MK</a>
+   <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+   <header class="site-header">
+      <div class="wrap">
+         <a class="logo" href="../../index.html">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+               aria-hidden="true">
+               <rect x="6" y="6" width="12" height="12" rx="1" />
+               <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+            </svg>
+            La Fabrique du MCU
+         </a>
+         <nav class="site-nav" aria-label="Navigation principale">
+            <a href="../mcu/index.html" aria-current="page">Microcontrôleurs</a>
+            <a href="../rtos/index.html">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <!--a href="../code-externe/index.html">Loader</a-->
             <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href="../contact/contact.html">Contact</a>
-            <a href="../rtos/api.html"> 🔍</a>
+            <a class="search-link" href="../rtos/api.html" aria-label="Rechercher dans la documentation">
+               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+                  aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-4-4" />
+               </svg>
+            </a>
          </nav>
       </div>
    </header>
 
-   <main>
-      <section class="mk">
-         <div>
-            <p>Le monde des MCU est vaste et depuis leur création, beaucoup
-               d'architectures ont émergées. Bien qu'arpentant le domaine depuis
-               quelques années déjà, je ne suis pas en mesure de vous fournir un
-               cours totalement exhaustif.</p>
-            <p>
-               C'est pourquoi, nous nous concentrerons sur un MCU en particulier,
-               celui que je connais le mieux, le <a
-                  href="https://www.st.com/en/microcontrollers-microprocessors/stm32f746ng.html" target="_blank"
-                  rel="noopener noreferrer"><strong>STM32F746NG</strong></a>.
-            </p>
-            <h1>1. Des rappels à la pelle</h1>
-            <p>Dans l'ensemble des articles ci-dessous, je me baserais
-               principalement sur les documents suivants :</p>
-            <p>
+   <main id="contenu">
 
-            <ul>
-               <li><span class="gray">✔</span> le doc <a
-                     href="https://developer.arm.com/documentation/dui0646/c/?lang=en" target="_blank"
-                     rel="noopener noreferrer">"Arm Cortex-M7
-                     Devices Generic User Guide
-                     (REV. r1P2)"</a> du coeur.</li>
-               <li><span class="gray">✔</span> le doc <a
-                     href="https://developer.arm.com/documentation/ddi0489/f/?lang=en" target="_blank"
-                     rel="noopener noreferrer">"Arm Cortex-M7
-                     Technical Reference Manual
-                     (REV. r1P2)"</a> du coeur.</li>
-               <li><span class="gray">✔</span> le doc <a
-                     href="https://www.st.com/en/microcontrollers-microprocessors/stm32f746ng.html#documentation"
-                     target="_blank" rel="noopener noreferrer">"Reference manual (RM0385 REV. 8)"</a> du MCU.</li>
-            </ul>
-            </p>
-            <p>Ces 3 documents constituent la bible du composant. Ils sont
-               essentiels à sa mise en oeuvre. Nous les découvrirons ensemble au
-               fil de nos aventures et à la fin de celle-ci, j'espère bien qu'ils
-               n'auront plus aucun secret pour vous 😉.</p>
-            <br>
-            <p>Bon, je crois que tout est dit ! Nous pouvons commencer.
-               Ci-dessous, vous trouverez la liste des articles que j'ai déjà
-               rédigés sur le sujet :</p>
-            <ul>
-               <li><span class="gray">✔</span> Article 1 - <a href="./architecture.html">L'architecture du
-                     MCU</a>.</li>
-               <li><span class="gray">✔</span> Article 2 - <a href="./register.html">Les registres du
-                     MCU</a>.</li>
-               <li><span class="gray">✔</span> Article 3 - <a href="./adressage.html">L'adressage du
-                     MCU</a>.</li>
-            </ul>
-
-            <p>Et si dessous, vous trouverez la liste des articles prochainement disponibles :</p>
-
-            <ul>
-               <li><span class="gray">✔</span> Article 4 - <a href="../progress/progress.html">L'architecture et
-                     les
-                     registres du CPU</a>.</li>
-               <li><span class="gray">✔</span> Article 5 - <a href="../progress/progress.html">Le cache et les
-                     accélérateurs du MCU</a>.</li>
-               <li><span class="gray">✔</span> Article 6 - <a href="../progress/progress.html">La DMA, des
-                     transferts
-                     sans intervention du CPU</a>.</li>
-               <li><span class="gray">✔</span> Article 7 - <a href="../progress/progress.html">La MPU et
-                     l'organisation mémoire</a>.</li>
-               <li><span class="gray">✔</span> Article 8 - <a href="../progress/progress.html">La FPU, ses
-                     avantages
-                     et ses inconvénients</a>.</li>
-            </ul>
+      <section class="wrap page-head" aria-labelledby="titre-page">
+         <nav class="crumb" aria-label="Fil d'Ariane"><a href="../../index.html">Accueil</a> › <span
+               aria-current="page">Microcontrôleurs</span></nav>
+         <h1 id="titre-page">Les microcontrôleurs</h1>
+         <p class="page-lead">Le monde des MCU est vaste et depuis leur création, beaucoup
+            d'architectures ont émergées. Bien qu'arpentant le domaine depuis
+            quelques années déjà, je ne suis pas en mesure de vous fournir un
+            cours totalement exhaustif. C'est pourquoi, durant ce parcours d'apprentissage, nous nous concentrerons sur
+            un MCU en particulier,
+            celui que je connais le mieux, le STM32F746NG.</p>
+         <div class="progress">
+            <div class="progress-head"><span>Difficulté du parcours</span><strong>Débutant</strong></div>
+            <div class="progress-bar" role="progressbar" aria-label="Articles publiés" aria-valuemin="0"
+               aria-valuemax="8" aria-valuenow="3"><span style="width: 25%"></span></div>
          </div>
       </section>
+
+
+      <div class="wrap parcours">
+         <section class="parcours-main" aria-labelledby="titre-articles">
+            <h2 class="section-title" id="titre-articles">Les articles</h2>
+            <div class="parcours">
+               <ul class="article-list">
+                  <li><a class="article is-published" href="./architecture.html"><span class="article-num">1</span><span
+                           class="article-title">L'architecture du MCU</span><svg class="arrow" width="18" height="18"
+                           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+                  <li><a class="article is-published" href="./register.html"><span class="article-num">2</span><span
+                           class="article-title">Les registres du MCU</span><svg class="arrow" width="18" height="18"
+                           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+                  <li><a class="article is-published" href="./adressage.html"><span class="article-num">3</span><span
+                           class="article-title">L'adressage du MCU</span><svg class="arrow" width="18" height="18"
+                           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
+                  <li>
+                     <div class="article is-soon"><span class="article-num">4</span><span
+                           class="article-title">L'architecture et les registres du CPU</span><span
+                           class="pill pill-soon">À venir</span></div>
+                  </li>
+                  <li>
+                     <div class="article is-soon"><span class="article-num">5</span><span class="article-title">Le cache
+                           et
+                           les accélérateurs du MCU</span><span class="pill pill-soon">À venir</span></div>
+                  </li>
+                  <li>
+                     <div class="article is-soon"><span class="article-num">6</span><span class="article-title">La DMA,
+                           des
+                           transferts sans intervention du CPU</span><span class="pill pill-soon">À venir</span></div>
+                  </li>
+                  <li>
+                     <div class="article is-soon"><span class="article-num">7</span><span class="article-title">La MPU
+                           et
+                           l'organisation mémoire</span><span class="pill pill-soon">À venir</span></div>
+                  </li>
+                  <li>
+                     <div class="article is-soon"><span class="article-num">8</span><span class="article-title">La FPU,
+                           ses
+                           avantages et ses inconvénients</span><span class="pill pill-soon">À venir</span></div>
+                  </li>
+               </ul>
+               <aside class="refs" aria-labelledby="titre-refs">
+                  <h2 id="titre-refs">Documents de référence</h2>
+                  <p>Ces trois documents constituent la bible du composant. Ils sont utilisés tout au long de ce
+                     parcours.
+                  </p>
+                  <ul>
+                     <li><a class="gray" href="https://developer.arm.com/documentation/dui0646/c/?lang=en"
+                           target="_blank" rel="noopener noreferrer">Arm Cortex-M7 Devices Generic User Guide</a>
+                     </li>
+                     <li><a class="gray" href="https://developer.arm.com/documentation/ddi0489/f/?lang=en"
+                           target="_blank" rel="noopener noreferrer">Arm Cortex-M7 Technical Reference Manual</a></li>
+                     <li><a class="gray"
+                           href="https://www.st.com/en/microcontrollers-microprocessors/stm32f746ng.html#documentation"
+                           target="_blank" rel="noopener noreferrer">Reference manual RM0385</a></li>
+                  </ul>
+               </aside>
+         </section>
+      </div>
+
+      <section class="wrap section">
+         <a class="next" href="../rtos/index.html">
+            <span><span class="next-kicker">Prochain parcours</span><span class="next-title">Le système
+                  d'exploitation
+                  temps réel Mk</span></span>
+            <span class="next-link">Explorer Mk <svg class="arrow" width="18" height="18" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+               </svg></span>
+         </a>
+      </section>
+
    </main>
 
-   <footer>
-      <div>
-         <p>La Fabrique du MCU.</p>
-         <p>Copyright © 2024-2026, All rights reserved.</p>
+   <footer class="site-footer">
+      <div class="wrap">
+         <p>La Fabrique du MCU · Copyright © 2024-2026</p>
+         <nav class="footer-nav" aria-label="Pied de page">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <!--a href="../code-externe/index.html">Loader</a-->
+            <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="../contact/contact.html">Contact</a>
+         </nav>
       </div>
    </footer>
-
 </body>
 
 </html>

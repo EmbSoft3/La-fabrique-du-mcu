@@ -1,0 +1,608 @@
+/* ************************************************************************** */
+/* Pages d'articles                                                           */
+/* À charger après home.css et parcours.css. Remplace style.css, template.css */
+/* et code.css pour les articles migrés : le contenu HTML des articles reste  */
+/* identique, seule sa présentation est définie ici.                          */
+/* ************************************************************************** */
+
+.site-nav a[aria-current="true"] {
+   padding-bottom: 2px;
+   border-bottom: 2px solid var(--green);
+   color: var(--white);
+}
+
+html {
+   scroll-padding-top: 24px;
+}
+
+/* ************************************************************************** */
+/* Entête d'article                                                           */
+
+.article-head {
+   padding-top: 40px;
+   padding-bottom: 28px;
+}
+
+.article-kicker {
+   margin-bottom: 10px;
+   color: var(--green);
+   font-size: 14px;
+   font-weight: 600;
+   letter-spacing: 0.1em;
+   text-transform: uppercase;
+}
+
+.article-head h1 {
+   color: var(--white);
+   font-size: 46px;
+   font-weight: 700;
+   line-height: 1.1;
+}
+
+/* ************************************************************************** */
+/* Mise en page : texte + colonne latérale                                    */
+
+.article-layout {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: flex-start;
+   gap: 56px;
+   padding-bottom: 64px;
+}
+
+.article-body {
+   flex: 1 1 560px;
+   min-width: 0;
+   max-width: 760px;
+}
+
+.article-aside {
+   position: sticky;
+   top: 24px;
+   flex: 0 1 300px;
+   min-width: 260px;
+   max-height: calc(100vh - 48px);
+   overflow-y: auto;
+   scrollbar-width: thin;
+}
+
+.aside-card {
+   margin-bottom: 20px;
+   padding: 20px 22px;
+   background: var(--surface);
+   border: 1px solid var(--line);
+   border-radius: var(--radius);
+}
+
+.aside-title {
+   margin-bottom: 12px;
+   color: var(--orange);
+   font-size: 15px;
+   font-weight: 600;
+   letter-spacing: 0.1em;
+   text-transform: uppercase;
+}
+
+.toc a {
+   display: block;
+   padding: 5px 0 5px 14px;
+   border-left: 2px solid var(--line);
+   color: var(--text-muted);
+   font-size: 16px;
+   line-height: 1.35;
+}
+
+.toc a.is-sub {
+   padding-left: 28px;
+   font-size: 15px;
+}
+
+.toc a:hover {
+   color: var(--green-light);
+}
+
+.toc a[aria-current="true"] {
+   border-left-color: var(--green);
+   color: var(--white);
+   font-weight: 600;
+}
+
+.series a {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+   padding: 7px 8px;
+   border-radius: 8px;
+   color: #d6d6d6;
+   font-size: 16px;
+   line-height: 1.3;
+}
+
+.series a:hover {
+   background: rgba(255, 255, 255, 0.04);
+}
+
+.series .is-current {
+   background: rgba(43, 188, 138, 0.12);
+   color: var(--white);
+   font-weight: 600;
+}
+
+.series .is-soon {
+   color: #8a8f94;
+}
+
+.series-num {
+   display: flex;
+   flex: none;
+   align-items: center;
+   justify-content: center;
+   width: 22px;
+   height: 22px;
+   border: 1px solid var(--green);
+   border-radius: 50%;
+   color: var(--green);
+   font-size: 13px;
+   font-weight: 600;
+}
+
+.is-current .series-num {
+   background: var(--green);
+   color: var(--on-green);
+}
+
+.is-soon .series-num {
+   border: 1px dashed var(--line-strong);
+   color: #8a8f94;
+}
+
+/* ************************************************************************** */
+/* Texte courant                                                              */
+
+.article-body>br {
+   display: none;
+}
+
+.article-body p {
+   margin-bottom: 20px;
+   color: #d6d6d6;
+   font-size: 19px;
+   line-height: 1.65;
+}
+
+.article-body a {
+   color: var(--green);
+}
+
+.article-body a:hover {
+   color: var(--green-light);
+}
+
+.article-body strong,
+.article-body .bold-strong,
+.article-body .bold-white {
+   color: var(--white);
+   font-weight: 600;
+}
+
+.article-body .bold {
+   color: var(--green);
+   font-weight: 600;
+}
+
+.article-body .italic {
+   font-style: italic;
+}
+
+.article-body .underline {
+   text-decoration: underline;
+}
+
+.article-body h2 {
+   margin: 48px 0 18px;
+   color: var(--orange);
+   font-size: 32px;
+   font-weight: 700;
+   line-height: 1.2;
+}
+
+.article-body h3,
+.article-body .subtitle {
+   margin: 36px 0 14px;
+   color: var(--white);
+   font-size: 24px;
+   font-style: normal;
+   font-weight: 700;
+   line-height: 1.25;
+}
+
+.article-body h2.subtitle {
+   color: var(--orange);
+   font-size: 32px;
+}
+
+.article-body h2:first-child,
+.article-body>p:first-child {
+   margin-top: 0;
+}
+
+.article-body var {
+   padding: 1px 7px;
+   background: var(--surface-raised);
+   border-radius: 5px;
+   color: var(--green);
+   font-family: ui-monospace, "Cascadia Code", Consolas, "DejaVu Sans Mono", monospace;
+   font-size: 0.9em;
+   font-style: normal;
+}
+
+.emoji-font,
+.emoji,
+.smiley {
+   font-family: "Noto Color Emoji", sans-serif;
+   font-style: normal;
+   font-weight: 400;
+}
+
+/* ************************************************************************** */
+/* Listes                                                                     */
+
+.article-body ul {
+   margin: 0 0 24px;
+   padding-left: 0;
+   list-style: none;
+}
+
+.article-body li {
+   margin: 0 0 12px;
+   color: #d6d6d6;
+   font-size: 19px;
+   line-height: 1.55;
+}
+
+.article-body li .gray {
+   margin-right: 0.5em;
+   color: var(--gray);
+   font-weight: 700;
+}
+
+/* ************************************************************************** */
+/* Encadrés : définitions (.comment) et questions (.answer)                   */
+
+.article-body .comment,
+.article-body .answer {
+   display: flex;
+   align-items: center;
+   gap: 18px;
+   margin-bottom: 24px;
+   padding: 16px 22px;
+   border-left: 3px solid var(--green);
+   border-radius: 0 10px 10px 0;
+   background: rgba(43, 188, 138, 0.08);
+}
+
+.article-body .answer {
+   border-left-color: var(--orange);
+   background: rgba(228, 139, 73, 0.08);
+}
+
+.article-body .comment-logo,
+.article-body .answer-logo {
+   flex: none;
+   margin: 0;
+   font-family: "Noto Color Emoji", sans-serif;
+   font-size: 2.4rem;
+   font-weight: 400;
+   font-style: normal;
+   line-height: 1;
+}
+
+.article-body .comment p,
+.article-body .answer p {
+   margin-bottom: 12px;
+   color: #e6e6e6;
+   font-size: 18px;
+   line-height: 1.55;
+}
+
+.article-body .comment p:last-child,
+.article-body .answer p:last-child,
+.article-body .comment-text p:last-child {
+   margin-bottom: 0;
+}
+
+.article-body .comment p.comment-logo,
+.article-body .answer p.answer-logo {
+   margin-bottom: 0;
+   font-size: 2.4rem;
+}
+
+.comment-text,
+.answer-text {
+   display: flex;
+   flex-direction: column;
+   min-width: 0;
+}
+
+/* ************************************************************************** */
+/* Blocs repliables (réponses du mini-quiz)                                   */
+
+.article-body details {
+   margin: 0 0 24px;
+   padding: 0 20px;
+   background: var(--surface);
+   border: 1px solid var(--line);
+   border-radius: 12px;
+}
+
+.article-body summary {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 12px;
+   padding: 14px 0;
+   color: var(--white);
+   cursor: pointer;
+   font-size: 18px;
+   font-weight: 600;
+   list-style: none;
+}
+
+.article-body summary::-webkit-details-marker {
+   display: none;
+}
+
+.article-body summary::after {
+   flex: none;
+   width: 9px;
+   height: 9px;
+   margin-right: 4px;
+   border-right: 2px solid var(--green);
+   border-bottom: 2px solid var(--green);
+   transform: rotate(45deg);
+   content: "";
+}
+
+.article-body details[open] summary::after {
+   transform: rotate(225deg);
+}
+
+.article-body summary:focus-visible {
+   outline: 2px solid var(--orange);
+   outline-offset: 2px;
+   border-radius: 4px;
+}
+
+.article-body summary .underline {
+   text-decoration: none;
+}
+
+.article-body details .comment {
+   margin-bottom: 20px;
+}
+
+/* ************************************************************************** */
+/* Figures                                                                    */
+
+.article-body figure {
+   margin: 8px 0 32px;
+}
+
+.article-body figure img {
+   display: block;
+   width: 100%;
+   max-width: 100%;
+   height: auto;
+   padding: 12px;
+   background: #fff;
+   border: 1px solid var(--line);
+   border-radius: 12px;
+}
+
+.article-body figcaption {
+   margin-top: 12px;
+   color: var(--text-muted);
+   font-size: 15px;
+   line-height: 1.45;
+   text-align: center;
+}
+
+/* ************************************************************************** */
+/* Code                                                                       */
+
+.article-body pre.code {
+   max-width: 100%;
+   margin: 0 0 28px;
+   padding: 18px 20px;
+   overflow-x: auto;
+   background: var(--bg-deep);
+   border: 1px solid var(--line);
+   border-radius: 12px;
+   color: #d6d6d6;
+   font-family: ui-monospace, "Cascadia Code", Consolas, "DejaVu Sans Mono", monospace;
+   font-size: 14.5px;
+   line-height: 1.7;
+   scrollbar-width: thin;
+   tab-size: 3;
+   white-space: pre;
+}
+
+.code .multi-line-comment {
+   color: #8a8f94;
+   font-style: italic;
+}
+
+.code .keyword,
+.code .type {
+   color: var(--orange);
+}
+
+.code .number {
+   color: var(--green);
+}
+
+.code .string {
+   color: #e6e6e6;
+}
+
+.code .instruction {
+   color: var(--green-light);
+}
+
+.code .include {
+   color: #f5ad86;
+}
+
+.code .function,
+.code .field {
+   color: var(--white);
+}
+
+.code .define {
+   color: #9ad1f1;
+}
+
+.code .define-underline {
+   color: #9ad1f1;
+   text-decoration: underline;
+}
+
+/* ************************************************************************** */
+/* Article précédent / suivant                                                */
+
+.pager {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+   gap: 16px;
+   margin-top: 56px;
+}
+
+.pager a {
+   display: block;
+   padding: 20px 24px;
+   background: var(--surface);
+   border: 1px solid var(--line);
+   border-radius: 12px;
+   color: var(--text);
+   transition: border-color 0.15s ease;
+}
+
+.pager a:hover {
+   border-color: var(--green);
+   color: var(--text);
+}
+
+.pager-label {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   color: var(--green);
+   font-size: 14px;
+   font-weight: 600;
+   letter-spacing: 0.08em;
+   text-transform: uppercase;
+}
+
+.pager-next {
+   text-align: right;
+}
+
+.pager-next .pager-label {
+   justify-content: flex-end;
+}
+
+.pager-title {
+   display: block;
+   margin-top: 6px;
+   color: var(--white);
+   font-size: 20px;
+   font-weight: 600;
+   line-height: 1.3;
+}
+
+.pager .pill {
+   margin-left: 6px;
+   padding: 0 10px;
+   font-size: 12px;
+   letter-spacing: 0;
+}
+
+.back-link {
+   display: inline-flex;
+   align-items: center;
+   gap: 8px;
+   margin-top: 22px;
+   font-size: 17px;
+   font-weight: 600;
+}
+
+/* ************************************************************************** */
+/* Mobile                                                                     */
+
+@media screen and (max-width: 640px) {
+   .article-head {
+      padding-top: 28px;
+   }
+
+   .article-head h1 {
+      font-size: 36px;
+   }
+
+   .article-layout {
+      gap: 32px;
+   }
+
+   .article-aside {
+      position: static;
+      flex-basis: 100%;
+      max-height: none;
+   }
+
+   .article-body p,
+   .article-body li {
+      font-size: 18px;
+   }
+
+   .article-body h2,
+   .article-body h2.subtitle {
+      font-size: 27px;
+   }
+
+   .article-body h3,
+   .article-body .subtitle {
+      font-size: 21px;
+   }
+
+   .article-body .comment,
+   .article-body .answer {
+      gap: 12px;
+      padding: 14px 16px;
+   }
+
+   .article-body .comment-logo,
+   .article-body .answer-logo {
+      font-size: 2rem;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .pager a {
+      transition: none;
+   }
+}
+
+/* ************************************************************************** */
+/* Page d'état (articles/progress/progress.html)                              */
+
+.status {
+   padding-bottom: 80px;
+}
+
+.status-art {
+   display: block;
+   margin: 0 0 28px;
+}
+
+.status .button {
+   margin-top: 8px;
+}
