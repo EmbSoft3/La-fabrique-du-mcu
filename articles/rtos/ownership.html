@@ -10,33 +10,55 @@
    <link rel="icon" type="image/png" href="../../favicon.png">
    <link rel="preload" href="../../assets/fonts/NotoColorEmoji-Regular.woff2" as="font" type="font/woff2" crossorigin>
    <link rel="canonical" href="https://lafabriquedumcu.com/articles/rtos/ownership.html">
-   <link href="../../assets/css/style.css" rel="stylesheet">
-   <link href="../../assets/css/template.css" rel="stylesheet">
-   <link href="../../assets/css/mk.css" rel="stylesheet">
-   <link href="../../assets/css/code.css" rel="stylesheet">
    <link href="../../assets/css/fonts.css" rel="stylesheet">
+   <link href="../../assets/css/home.css" rel="stylesheet">
+   <link href="../../assets/css/parcours.css" rel="stylesheet">
+   <link href="../../assets/css/article.css" rel="stylesheet">
 </head>
 
 <body>
-   <header>
-      <div>
-         <a href="../../index.html"><span>✔ </span>La Fabrique du MCU</a>
-      </div>
-      <div class="onglet">
-         <nav>
-            <a href="./index.html">MK</a>
+   <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+   <header class="site-header">
+      <div class="wrap">
+         <a class="logo" href="../../index.html">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+               aria-hidden="true">
+               <rect x="6" y="6" width="12" height="12" rx="1" />
+               <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+            </svg>
+            La Fabrique du MCU
+         </a>
+         <nav class="site-nav" aria-label="Navigation principale">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html" aria-current="true">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <!--a href="../code-externe/index.html">Loader</a-->
             <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href="../contact/contact.html">Contact</a>
-            <a href="./api.html"> 🔍</a>
+            <a class="search-link" href="../rtos/api.html" aria-label="Rechercher dans la documentation">
+               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+                  aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-4-4" />
+               </svg>
+            </a>
          </nav>
       </div>
    </header>
 
-   <main>
-      <section class="mk">
-         <div>
-            <h1 class="title-article">La propriété, les tâches et les objets de synchronisation</h1>
+   <main id="contenu">
 
+      <section class="wrap article-head" aria-labelledby="titre-article">
+         <nav class="crumb" aria-label="Fil d'Ariane"><a href="../../index.html">Accueil</a> › <a href="./index.html">Le
+               système d'exploitation Mk</a> › <span aria-current="page">La propriété, les tâches et les objets de
+               synchronisation</span></nav>
+         <h1 id="titre-article">La propriété, les tâches et les objets de synchronisation</h1>
+      </section>
+
+      <div class="wrap article-layout">
+
+         <article class="article-body">
             <p>Lors de la création d'une tâche ou d'un objet de synchronisation, le noyau <span
                   class="bold-strong">Mk</span> a la possibilité de définir un propriétaire.</p>
             <p>
@@ -102,7 +124,7 @@
                </table>
             </div>
 
-            <h2>1. Le propriétaire d'une tâche</h2>
+            <h2 id="s1">1. Le propriétaire d'une tâche</h2>
 
             <p>Le propriétaire d'une tâche est défini lors de sa création en utilisant le paramètre <span
                   class="bold-strong">p_mkOwner</span> de la fonction
@@ -152,7 +174,7 @@
                propriétaire.
             </p>
 
-            <h2>2. Le propriétaire d'un objet de synchronisation</h2>
+            <h2 id="s2">2. Le propriétaire d'un objet de synchronisation</h2>
 
             <p>Lors de la création d'un objet, le noyau copie la valeur de l'attribut <span
                   class="bold-strong">owner</span> de la tâche qui a exécuté l'appel système
@@ -167,7 +189,7 @@
                      class="bold-strong">createByAddr</span> de l'objet est nul.</li>
             </ul>
 
-            <h2>3. L'arbre de création</h2>
+            <h2 id="s3">3. L'arbre de création</h2>
 
             <p>La propriété est transmise par héritage. L'application attribue d'abord un propriétaire à sa tâche
                principale qui
@@ -197,7 +219,7 @@ Application (T_mkApplication)
                fermeture d'une application.
             </p>
 
-            <h2>4. Limitations</h2>
+            <h2 id="s4">4. Limitations</h2>
             <p>Le mécanisme de propriétaire connaît les limitations suivantes : </p>
             <ul>
                <li><span class="gray">✔</span>Lors de la création d'un gestionnaire d'allocation mémoire ou d'une boîte
@@ -218,7 +240,7 @@ Application (T_mkApplication)
                </li>
             </ul>
 
-            <h2>5. Utilisation</h2>
+            <h2 id="s5">5. Utilisation</h2>
 
             <p>L'exemple ci-dessous montre comment
                attribuer un propriétaire à la tâche principale d'une application :
@@ -296,7 +318,7 @@ l_result |= <span class="function">mk_task_create</span> ( &amp;g_application.<s
 }
 </pre>
 
-            <h2>6. Le stockage des tâches et des objets</h2>
+            <h2 id="s6">6. Le stockage des tâches et des objets</h2>
 
             <p>Les tâches et les objets de synchronisation sont déclarés statiquement à la compilation dans des
                gestionnaires
@@ -512,34 +534,54 @@ l_result |= <span class="function">mk_task_create</span> ( &amp;g_application.<s
                tâche
                privilégiée.
             </p>
+            <nav class="pager" aria-label="Articles voisins">
+               <a class="pager-prev" href="./handler.html"><span class="pager-label"><svg width="18" height="18"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M19 12H5M11 6l-6 6 6 6" />
+                     </svg>Précédent</span><span class="pager-title">Traiter les erreurs avec les
+                     gestionnaires</span></a>
+               <a class="pager-next" href="./load.html"><span class="pager-label">Suivant<svg width="18" height="18"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                     </svg></span><span class="pager-title">Mesurer le temps de charge CPU</span></a>
+            </nav>
+            <a class="back-link" href="./index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M19 12H5M11 6l-6 6 6 6" />
+               </svg> Retour au parcours</a>
+         </article>
 
-         </div>
-      </section>
+         <aside class="article-aside">
+            <div class="aside-card">
+               <p class="aside-title">Dans cet article</p>
+               <nav class="toc" aria-label="Sommaire">
+                  <a href="#s1">1. Le propriétaire d'une tâche</a>
+                  <a href="#s2">2. Le propriétaire d'un objet de synchronisation</a>
+                  <a href="#s3">3. L'arbre de création</a>
+                  <a href="#s4">4. Limitations</a>
+                  <a href="#s5">5. Utilisation</a>
+                  <a href="#s6">6. Le stockage des tâches et des objets</a>
+               </nav>
+            </div>
+         </aside>
 
-      <section>
-         <div class="button-article">
-            <a href="./handler.html">
-               <div>
-                  <p>&lt;</p>
-                  <p>Traiter les erreurs avec les gestionnaires</p>
-               </div>
-            </a> <a href="./load.html">
-               <div>
-                  <p>Mesurer le temps de charge CPU</p>
-                  <p>></p>
-               </div>
-            </a>
-         </div>
-      </section>
+      </div>
+
    </main>
 
-   <footer>
-      <div>
-         <p>La Fabrique du MCU.</p>
-         <p>Copyright © 2024-2026, All rights reserved.</p>
+   <footer class="site-footer">
+      <div class="wrap">
+         <p>La Fabrique du MCU · Copyright © 2024-2026</p>
+         <nav class="footer-nav" aria-label="Pied de page">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <!--a href="../code-externe/index.html">Loader</a-->
+            <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="../contact/contact.html">Contact</a>
+         </nav>
       </div>
    </footer>
-
 </body>
 
 </html>

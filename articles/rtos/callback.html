@@ -10,32 +10,55 @@
    <link rel="icon" type="image/png" href="../../favicon.png">
    <link rel="preload" href="../../assets/fonts/NotoColorEmoji-Regular.woff2" as="font" type="font/woff2" crossorigin>
    <link rel="canonical" href="https://lafabriquedumcu.com/articles/rtos/callback.html">
-   <link href="../../assets/css/style.css" rel="stylesheet">
-   <link href="../../assets/css/template.css" rel="stylesheet">
-   <link href="../../assets/css/mk.css" rel="stylesheet">
-   <link href="../../assets/css/code.css" rel="stylesheet">
    <link href="../../assets/css/fonts.css" rel="stylesheet">
+   <link href="../../assets/css/home.css" rel="stylesheet">
+   <link href="../../assets/css/parcours.css" rel="stylesheet">
+   <link href="../../assets/css/article.css" rel="stylesheet">
 </head>
 
 <body>
-   <header>
-      <div>
-         <a href="../../index.html"><span>✔ </span>La Fabrique du MCU</a>
-      </div>
-      <div class="onglet">
-         <nav>
-            <a href="./index.html">MK</a>
+   <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+   <header class="site-header">
+      <div class="wrap">
+         <a class="logo" href="../../index.html">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+               aria-hidden="true">
+               <rect x="6" y="6" width="12" height="12" rx="1" />
+               <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+            </svg>
+            La Fabrique du MCU
+         </a>
+         <nav class="site-nav" aria-label="Navigation principale">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html" aria-current="true">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <!--a href="../code-externe/index.html">Loader</a-->
             <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href="../contact/contact.html">Contact</a>
-            <a href="./api.html"> 🔍</a>
+            <a class="search-link" href="../rtos/api.html" aria-label="Rechercher dans la documentation">
+               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+                  aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-4-4" />
+               </svg>
+            </a>
          </nav>
       </div>
    </header>
 
-   <main>
-      <section class="mk">
-         <div>
-            <h1 class="title-article">Différer l'exécution des fonctions avec les Callbacks</h1>
+   <main id="contenu">
+
+      <section class="wrap article-head" aria-labelledby="titre-article">
+         <nav class="crumb" aria-label="Fil d'Ariane"><a href="../../index.html">Accueil</a> › <a href="./index.html">Le
+               système d'exploitation Mk</a> › <span aria-current="page">Différer l'exécution des fonctions avec les
+               Callbacks</span></nav>
+         <h1 id="titre-article">Différer l'exécution des fonctions avec les Callbacks</h1>
+      </section>
+
+      <div class="wrap article-layout">
+
+         <article class="article-body">
             <p>Le module <span class="bold-strong">callback</span> permet de différer l'exécution d'une ou plusieurs
                fonctions dans
                une tâche dédiée du noyau et d'attendre la fin de leur exécution. Cette page détaille le fonctionnement
@@ -43,7 +66,7 @@
                l'utilisation des fonctions de ce module.
             </p>
 
-            <h2>1. Synthèse des fonctions</h2>
+            <h2 id="s1">1. Synthèse des fonctions</h2>
             <p>Les fonctions de ce module sont déclarées dans le fichier <span class="bold-strong">mk_callback.h</span>
                :
             </p>
@@ -96,7 +119,7 @@
                </table>
             </div>
 
-            <h2>2. Fonctionnement</h2>
+            <h2 id="s2">2. Fonctionnement</h2>
 
             <p>Une <span class="bold-strong">fonction de rappel</span> (<span class="bold-strong">callback</span>)
                est une fonction dont l'exécution est <span class="underline">différée</span>. C'est-à-dire que la tâche
@@ -121,7 +144,7 @@
                   au sein de son gestionnaire.</li>
             </ul>
 
-            <h3>Les managers de rappel</h3>
+            <h3 id="s2-1">Les managers de rappel</h3>
 
             <p>L'exécution des fonctions de rappel est confiée à deux <span class="bold-strong">managers</span> créés
                à l'initialisation du noyau avec la fonction <span
@@ -174,7 +197,7 @@
                </div>
             </div>
 
-            <h3>Attribution d'un manager</h3>
+            <h3 id="s2-2">Attribution d'un manager</h3>
 
             <p>Le manager qui exécutera les fonctions d'un gestionnaire de rappel est choisi lors de la création de
                celui-ci et
@@ -192,7 +215,7 @@
                messages et sa tâche.
             </p>
 
-            <h3>Le mécanisme de rappel</h3>
+            <h3 id="s2-3">Le mécanisme de rappel</h3>
 
             <p>Lorsque l'exécution d'une fonction de rappel est demandée (<span
                   class="bold-strong">mk_<wbr>callback_<wbr>trig</span>), un message est posté dans la boîte de
@@ -276,7 +299,7 @@
                </div>
             </div>
 
-            <h2>3. Avantages et inconvénients</h2>
+            <h2 id="s3">3. Avantages et inconvénients</h2>
 
             <p>Les fonctions de rappel possèdent les avantages suivants :
             </p>
@@ -295,7 +318,7 @@
                messages limité.
             </p>
 
-            <h2>4. Utilisation</h2>
+            <h2 id="s4">4. Utilisation</h2>
             <p>Avant de pouvoir utiliser des fonctions de rappel, il est nécessaire de créer les deux managers en
                exécutant la
                fonction <span class="bold-strong">mk_<wbr>callback_<wbr>createManagers</span>.</p>
@@ -627,7 +650,7 @@ l_result |= <span class="function">mk_callback_deleteHandler</span> ( g_handler 
                message et positionne l'identifiant de la nouvelle fonction comme si celle-ci avait été déclenchée.
             </p>
 
-            <h2>5. Fonction synchrone ou asynchrone</h2>
+            <h2 id="s5">5. Fonction synchrone ou asynchrone</h2>
             <p>Les fonctions de rappel peuvent rendre non bloquantes les fonctions d'une <span
                   class="bold-strong">API</span> logicielle. Pour ce faire, un modèle producteur/consommateur basé
                sur des requêtes et une tâche de traitement
@@ -849,7 +872,7 @@ l_result |= <span class="function">mk_callback_deleteHandler</span> ( g_handler 
                </div>
             </div>
             <br>
-            <h2>6. Protéger ses callbacks</h2>
+            <h2 id="s6">6. Protéger ses callbacks</h2>
             <p>Les gestionnaires et les fonctions de rappel peuvent être créés avec les attributs <span
                   class="bold-strong">K_<wbr>MK_<wbr>AREA_<wbr>PROTECTED</span> ou <span
                   class="bold-strong">K_<wbr>MK_<wbr>AREA_<wbr>UNPROTECTED</span>.</p>
@@ -914,7 +937,7 @@ l_result |= <span class="function">mk_callback_deleteHandler</span> ( g_handler 
                aux tâches qui les utilisent. Les règles de placement de ces variables sont détaillées dans l'article <a
                   href="./mpu.html"><span class="bold-strong">Protéger son programme avec Mk</span></a>.</p>
 
-            <h2>7. API</h2>
+            <h2 id="s7">7. API</h2>
 
             <!-- 7.1 mk_callback_createManagers -->
             <details open>
@@ -1154,7 +1177,7 @@ l_result |= <span class="function">mk_callback_deleteHandler</span> ( g_handler 
                      <li>Les fonctions de rappel d'un même manager sont exécutées dans leur ordre d'arrivée.</li>
                   </ul>
                   <p><span class="underline">Attention</span> :</p>
-                  <div class="prototype-comment">
+                  <div class="prototype-warning">
                      <p class="prototype-logo">⚠️</p>
                      <div class="prototype-text ">
                         <ul>
@@ -1285,7 +1308,7 @@ l_result |= <span class="function">mk_callback_deleteHandler</span> ( g_handler 
                      <li>Cette fonction ne peut pas être exécutée dans un vecteur d'interruption.</li>
                   </ul>
                   <p><span class="underline">Attention</span> :</p>
-                  <div class="prototype-comment">
+                  <div class="prototype-warning">
                      <p class="prototype-logo">⚠️</p>
                      <div class="prototype-text ">
                         <ul>
@@ -1346,7 +1369,7 @@ l_result |= <span class="function">mk_callback_deleteHandler</span> ( g_handler 
                         gestionnaire.</li>
                   </ul>
                   <p><span class="underline">Attention</span> :</p>
-                  <div class="prototype-comment">
+                  <div class="prototype-warning">
                      <p class="prototype-logo">⚠️</p>
                      <div class="prototype-text ">
                         <ul>
@@ -1362,7 +1385,7 @@ l_result |= <span class="function">mk_callback_deleteHandler</span> ( g_handler 
             <!-- 7.8 Les définitions -->
             <details open>
                <summary>
-                  <span class="subtitle">7.8. Les définitions</span>
+                  <span class="subtitle" id="s7-8">7.8. Les définitions</span>
                </summary>
                <p>Le module <span class="bold-strong">callback</span> peut être configuré à l'aide des définitions
                   suivantes :</p>
@@ -1419,33 +1442,66 @@ l_result |= <span class="function">mk_callback_deleteHandler</span> ( g_handler 
                </div>
             </details>
 
-         </div>
-      </section>
+            <nav class="pager" aria-label="Articles voisins">
+               <a class="pager-prev" href="./event.html"><span class="pager-label"><svg width="18" height="18"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M19 12H5M11 6l-6 6 6 6" />
+                     </svg>Précédent</span><span class="pager-title">Synchroniser les tâches avec les champs
+                     d'événements</span></a>
+               <a class="pager-next" href="./handler.html"><span class="pager-label">Suivant<svg width="18" height="18"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                     </svg></span><span class="pager-title">Traiter les erreurs avec les gestionnaires</span></a>
+            </nav>
+            <a class="back-link" href="./index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M19 12H5M11 6l-6 6 6 6" />
+               </svg> Retour au parcours</a>
+         </article>
 
-      <section>
-         <div class="button-article">
-            <a href="./event.html">
-               <div>
-                  <p>&lt;</p>
-                  <p>Synchroniser les tâches avec les champs d'événements</p>
-               </div>
-            </a> <a href="./handler.html">
-               <div>
-                  <p>Traiter les erreurs avec les gestionnaires</p>
-                  <p>></p>
-               </div>
-            </a>
-         </div>
-      </section>
+         <aside class="article-aside">
+            <div class="aside-card">
+               <p class="aside-title">Dans cet article</p>
+               <nav class="toc" aria-label="Sommaire">
+                  <a href="#s1">1. Synthèse des fonctions</a>
+                  <a href="#s2">2. Fonctionnement</a>
+                  <a href="#s2-1" class="is-sub">Les managers de rappel</a>
+                  <a href="#s2-2" class="is-sub">Attribution d'un manager</a>
+                  <a href="#s2-3" class="is-sub">Le mécanisme de rappel</a>
+                  <a href="#s3">3. Avantages et inconvénients</a>
+                  <a href="#s4">4. Utilisation</a>
+                  <a href="#s5">5. Fonction synchrone ou asynchrone</a>
+                  <a href="#s6">6. Protéger ses callbacks</a>
+                  <a href="#s7">7. API</a>
+                  <a href="#mk_callback_createManagers" class="is-sub">7.1. La fonction mk_callback_createManagers()</a>
+                  <a href="#mk_callback_createHandler" class="is-sub">7.2. La fonction mk_callback_createHandler()</a>
+                  <a href="#mk_callback_create" class="is-sub">7.3. La fonction mk_callback_create()</a>
+                  <a href="#mk_callback_trig" class="is-sub">7.4. La fonction mk_callback_trig()</a>
+                  <a href="#mk_callback_wait" class="is-sub">7.5. La fonction mk_callback_wait()</a>
+                  <a href="#mk_callback_delete" class="is-sub">7.6. La fonction mk_callback_delete()</a>
+                  <a href="#mk_callback_deleteHandler" class="is-sub">7.7. La fonction mk_callback_deleteHandler()</a>
+                  <a href="#s7-8" class="is-sub">7.8. Les définitions</a>
+               </nav>
+            </div>
+         </aside>
+
+      </div>
+
    </main>
 
-   <footer>
-      <div>
-         <p>La Fabrique du MCU.</p>
-         <p>Copyright © 2024-2026, All rights reserved.</p>
+   <footer class="site-footer">
+      <div class="wrap">
+         <p>La Fabrique du MCU · Copyright © 2024-2026</p>
+         <nav class="footer-nav" aria-label="Pied de page">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <!--a href="../code-externe/index.html">Loader</a-->
+            <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="../contact/contact.html">Contact</a>
+         </nav>
       </div>
    </footer>
-
 </body>
 
 </html>

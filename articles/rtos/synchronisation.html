@@ -10,39 +10,59 @@
    <link rel="icon" type="image/png" href="../../favicon.png">
    <link rel="preload" href="../../assets/fonts/NotoColorEmoji-Regular.woff2" as="font" type="font/woff2" crossorigin>
    <link rel="canonical" href="https://lafabriquedumcu.com/articles/rtos/synchronisation.html">
-   <link href="../../assets/css/style.css" rel="stylesheet">
-   <link href="../../assets/css/template.css" rel="stylesheet">
-   <link href="../../assets/css/mk.css" rel="stylesheet">
-   <link href="../../assets/css/code.css" rel="stylesheet">
    <link href="../../assets/css/fonts.css" rel="stylesheet">
+   <link href="../../assets/css/home.css" rel="stylesheet">
+   <link href="../../assets/css/parcours.css" rel="stylesheet">
+   <link href="../../assets/css/article.css" rel="stylesheet">
 </head>
 
 <body>
-   <header>
-      <div>
-         <a href="../../index.html"><span>✔ </span>La Fabrique du MCU</a>
-      </div>
-      <div class="onglet">
-         <nav>
-            <a href="./index.html">MK</a>
+   <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+   <header class="site-header">
+      <div class="wrap">
+         <a class="logo" href="../../index.html">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+               aria-hidden="true">
+               <rect x="6" y="6" width="12" height="12" rx="1" />
+               <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+            </svg>
+            La Fabrique du MCU
+         </a>
+         <nav class="site-nav" aria-label="Navigation principale">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html" aria-current="true">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <!--a href="../code-externe/index.html">Loader</a-->
             <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href="../contact/contact.html">Contact</a>
-            <a href="./api.html"> 🔍</a>
+            <a class="search-link" href="../rtos/api.html" aria-label="Rechercher dans la documentation">
+               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+                  aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-4-4" />
+               </svg>
+            </a>
          </nav>
       </div>
    </header>
 
-   <main>
-      <section class="mk">
-         <div>
-            <h1 class="title-article">La synchronisation des tâches</h1>
+   <main id="contenu">
+      <section class="wrap article-head" aria-labelledby="titre-article">
+         <nav class="crumb" aria-label="Fil d'Ariane"><a href="../../index.html">Accueil</a> › <a href="./index.html">Le
+               système d'exploitation Mk</a> › <span aria-current="page">La synchronisation des tâches</span></nav>
+         <h1 id="titre-article">La synchronisation des tâches</h1>
+      </section>
+
+      <div class="wrap article-layout">
+         <article class="article-body">
             <p>L'ensemble des objets de synchronisation partage le même mécanisme de blocage et de réveil
                des
                tâches. Ce mécanisme n'est implémenté qu'une fois dans le noyau et chaque objet définit seulement
                ses fonctions d'obtention et de libération. Cet article décrit le fonctionnement de ce mécanisme de
                synchronisation du noyau. </p>
 
-            <h2>1. Principe des mécanismes de synchronisation et de libération</h2>
+            <h2 id="s1">1. Principe des mécanismes de synchronisation et de libération</h2>
             <p>Les fonctions de synchronisation sont réparties dans deux familles d'appels
                système :</p>
             <ul>
@@ -131,7 +151,8 @@
             </div>
             <br>
             <p>Les fonctions marquées « réveil » sont exécutées suite à la libération d'un objet.</p>
-            <h3>La disposition mémoire des objets</h3>
+
+            <h3 id="s1-1">La disposition mémoire des objets</h3>
             <p>Le code générique du module de synchronisation ne connaît pas le type des objets
                qu'il
                manipule. Il doit donc accéder aux attributs des différents objets en utilisant leur position :
@@ -181,7 +202,7 @@
                         <td class="center">pendingList</td>
                      </tr>
                      <tr>
-                        <td><span class="gray">T_mkMailSynchro</span> (poster et pender)</td>
+                        <td><span class="gray">T_mkMailSynchro</span><br>(poster et pender)</td>
                         <td class="center">type</td>
                         <td class="center">item</td>
                         <td class="center">reserved</td>
@@ -207,14 +228,14 @@
                montre l'exemple ci-dessous :</p>
             <br>
             <pre class="code">
-<span class="multi-line-comment">/* Structure T_mkEvent */</span>  
+<span class="multi-line-comment">/* Structure T_mkEvent */</span>
 <span class="keyword">struct</span> <span class="type">T_mkEvent</span>
 {
-   <span class="type">uint32_t</span> type;           <span class="multi-line-comment">/* Type de l'objet */</span>                         
-   <span class="type">uint32_t</span> bypass; 
-   <span class="type">uint32_t</span> flag;                        
+   <span class="type">uint32_t</span> type;           <span class="multi-line-comment">/* Type de l'objet */</span>
+   <span class="type">uint32_t</span> bypass;
+   <span class="type">uint32_t</span> flag;
    <span class="type">T_mkList</span> pendingList;    <span class="multi-line-comment">/* Liste des tâches bloquées */</span>
-   <span class="type">T_mkAddr</span> createByAddr;                        
+   <span class="type">T_mkAddr</span> createByAddr;
 };
 </pre>
             <br>
@@ -229,12 +250,12 @@
                   class="bold-strong">K_<wbr>MK_<wbr>ID_<wbr>EVENT_<wbr>MULTI</span> (valeur 65), pour lesquels
                plusieurs tâches peuvent être réveillées suite au déclenchement d'un événement.</p>
 
-            <h3>Le prototype des fonctions de synchronisation</h3>
+            <h3 id="s1-2">Le prototype des fonctions de synchronisation</h3>
             <p>Toutes les fonctions de synchronisation et de libération respectent le prototype ci-dessous :</p>
             <br>
             <pre class="code">
-<span class="keyword">typedef</span> <span class="type">uint32_t</span> ( *<span class="type">T_mkSyncFunction</span> ) ( 
-   <span class="type">T_mkAddr</span>,   <span class="multi-line-comment">/* Adresse de la tâche */</span> 
+<span class="keyword">typedef</span> <span class="type">uint32_t</span> ( *<span class="type">T_mkSyncFunction</span> ) (
+   <span class="type">T_mkAddr</span>,   <span class="multi-line-comment">/* Adresse de la tâche */</span>
    <span class="type">T_mkAddr</span>,   <span class="multi-line-comment">/* Adresse de l'objet présent à l'offset K_MK_OFFSET_SYNC_HANDLE */</span>
    <span class="type">T_mkAddr</span>,   <span class="multi-line-comment">/* Adresse de l'objet présent à l'offset K_MK_OFFSET_PARAM_OBJECT */</span>
    <span class="type">T_mkAddr</span>,   <span class="multi-line-comment">/* Adresse de l'objet présent à l'offset K_MK_OFFSET_MESSAGE */</span>
@@ -244,7 +265,11 @@
             <p>La valeur de retour appartient à l'énumération <span class="bold-strong">T_mkSVCSync</span> et possède
                les valeurs suivantes :</p>
             <div class="table-scroll-container">
-               <table>
+               <table class="fixed">
+                  <colgroup>
+                     <col style="width: 30%"> <!-- Code -->
+                     <col style="width: 70%"> <!-- Signification -->
+                  </colgroup>
                   <thead>
                      <tr>
                         <th>Code</th>
@@ -253,26 +278,26 @@
                   </thead>
                   <tbody>
                      <tr>
-                        <td><span class="gray">K_MK_SYNC_KO</span></td>
+                        <td><span class="gray">K_<wbr>MK_<wbr>SYNC_<wbr>KO</span></td>
                         <td>L'objet n'a pas pu être obtenu.</td>
                      </tr>
                      <tr>
-                        <td><span class="gray">K_MK_SYNC_OK</span></td>
+                        <td><span class="gray">K_<wbr>MK_<wbr>SYNC_<wbr>OK</span></td>
                         <td>L'objet a été obtenu (ou libéré).</td>
                      </tr>
                      <tr>
-                        <td><span class="gray">K_MK_SYNC_INHIB</span></td>
+                        <td><span class="gray">K_<wbr>MK_<wbr>SYNC_<wbr>INHIB</span></td>
                         <td>Aucune synchronisation n'est requise. Ce code est utilisé lorsqu'une tâche en attente
                            ne
                            doit pas être réveillée.</td>
                      </tr>
                      <tr>
-                        <td><span class="gray">K_MK_SYNC_RIGHT</span></td>
+                        <td><span class="gray">K_<wbr>MK_<wbr>SYNC_<wbr>RIGHT</span></td>
                         <td>La fonction n'a pas été exécutée car les permissions sont insuffisantes (boîtes de
                            messages).</td>
                      </tr>
                      <tr>
-                        <td><span class="gray">K_MK_SYNC_PARAM</span></td>
+                        <td><span class="gray">K_<wbr>MK_<wbr>SYNC_<wbr>PARAM</span></td>
                         <td>La fonction n'a pas été exécutée car un paramètre est invalide (corruption d'une
                            pool).</td>
                      </tr>
@@ -300,7 +325,7 @@
                </li>
             </ul>
 
-            <h3>La récupération du résultat</h3>
+            <h3 id="s1-3">La récupération du résultat</h3>
             <p>Suite à l'appel système, les champs <span class="bold-strong">synchro.object</span> et <span
                   class="bold-strong">svc.result</span> permettent à la fonction de l'API de connaître le résultat de
                l'appel système :</p>
@@ -311,28 +336,27 @@
                         <th>Valeur de svc.result</th>
                         <th>Valeur de synchro.object</th>
                         <th>Signification</th>
-
                      </tr>
                   </thead>
                   <tbody>
                      <tr>
-                        <td><span class="bold-strong">K_MK_OK</span></td>
+                        <td><span class="bold-strong">K_<wbr>MK_<wbr>OK</span></td>
                         <td>Adresse de l'objet</td>
                         <td>L'objet a été obtenu.</td>
                      </tr>
                      <tr>
-                        <td><span class="bold-strong">K_MK_OK</span></td>
-                        <td><span class="gray">K_MK_NULL</span></td>
+                        <td><span class="bold-strong">K_<wbr>MK_<wbr>OK</span></td>
+                        <td><span class="gray">K_<wbr>MK_<wbr>NULL</span></td>
                         <td>L'objet n'a pas été obtenu (tentative sans attente ou échéance de la temporisation).
                         </td>
                      </tr>
                      <tr>
-                        <td><span class="bold-strong">K_MK_OK</span></td>
-                        <td><span class="gray">K_MK_INVALID_HANDLE</span></td>
+                        <td><span class="bold-strong">K_<wbr>MK_<wbr>OK</span></td>
+                        <td><span class="gray">K_<wbr>MK_<wbr>INVALID_<wbr>HANDLE</span></td>
                         <td>L'objet a été supprimé pendant que la tâche était bloquée.</td>
                      </tr>
                      <tr>
-                        <td><span class="bold-strong">K_MK_ERROR_*</span></td>
+                        <td><span class="bold-strong">K_<wbr>MK_<wbr>ERROR_<wbr>*</span></td>
                         <td><span class="gray">-</span></td>
                         <td>Une erreur s'est produite durant l'appel système.</td>
                      </tr>
@@ -341,7 +365,7 @@
             </div>
             <br>
 
-            <h2>2. La fonction mk_call_synchronise</h2>
+            <h2 id="s2">2. La fonction mk_call_synchronise</h2>
             <p>La fonction <span class="bold-strong">mk_<wbr>call_<wbr>synchronise</span> traite les appels système
                permettant
                d'obtenir un objet de synchronisation. L'algorithme de cette fonction est décrit dans l'organigramme
@@ -387,9 +411,9 @@
                   n'est pas disponible (<span class="bold-strong">K_<wbr>MK_<wbr>SYNC_<wbr>KO</span>) et la
                   temporisation est non nulle, la tâche est alors bloquée suite à l'exécution de la fonction <span
                      class="bold-strong">mk_call_block</span>.</li>
-
             </ul>
-            <h2>3. La fonction mk_call_block</h2>
+
+            <h2 id="s3">3. La fonction mk_call_block</h2>
             <p>La fonction de blocage <span class="bold-strong">mk_<wbr>call_<wbr>block</span> réalise les opérations
                suivantes :</p>
             <ul>
@@ -417,7 +441,7 @@
                <li><span class="gray">✔</span> Elle réalise un changement de contexte inconditionnel.</li>
             </ul>
 
-            <h2>4. La fonction mk_call_unblock</h2>
+            <h2 id="s4">4. La fonction mk_call_unblock</h2>
             <p>La fonction <span class="bold-strong">mk_<wbr>call_<wbr>unblock</span> traite les appels qui
                libèrent un objet. Son organigramme est le suivant : </p>
             <figure>
@@ -449,8 +473,7 @@
                      class="bold-strong">K_<wbr>MK_<wbr>SYNC_<wbr>OK</span>, la
                   tâche obtient l'objet de synchronisation puis est soit réveillée (<span
                      class="bold-strong">mk_<wbr>call_<wbr>wakeTask</span>),
-                  soit suspendue (<span class="bold-strong">mk_<wbr>call_<wbr>suspend</span>).
-                  Un
+                  soit suspendue (<span class="bold-strong">mk_<wbr>call_<wbr>suspend</span>). Un
                   changement de contexte est demandé si la tâche réveillée est plus prioritaire que la tâche
                   courante.
                </li>
@@ -465,13 +488,16 @@
                </li>
             </ul>
 
-            <h2>5. Les erreurs de synchronisation</h2>
-
+            <h2 id="s5">5. Les erreurs de synchronisation</h2>
             <p>Un code de retour inattendu après l'exécution d'une fonction de synchronisation signale une incohérence
                dans l'objet ou
                dans les données du noyau. Celui-ci les traite donc comme une erreur critique :</p>
             <div class="table-scroll-container">
-               <table>
+               <table class="fixed">
+                  <colgroup>
+                     <col style="width: 30%"> <!-- Erreur -->
+                     <col style="width: 70%"> <!-- Origine -->
+                  </colgroup>
                   <thead>
                      <tr>
                         <th>Erreur</th>
@@ -480,30 +506,30 @@
                   </thead>
                   <tbody>
                      <tr>
-                        <td><span class="gray">K_MK_ERROR_SYNC1</span></td>
+                        <td><span class="gray">K_<wbr>MK_<wbr>ERROR_<wbr>SYNC1</span></td>
                         <td>Une tentative de synchronisation sans attente a échoué depuis un vecteur d'interruption
                            malgré les contrôles
                            réalisés en amont (<span class="bold-strong">mk_<wbr>call_<wbr>synchronise</span>).</td>
                      </tr>
                      <tr>
-                        <td><span class="gray">K_MK_ERROR_SYNC2</span></td>
+                        <td><span class="gray">K_<wbr>MK_<wbr>ERROR_<wbr>SYNC2</span></td>
                         <td>La fonction de libération a retourné un code différent de <span
-                              class="bold-strong">K_MK_SYNC_OK</span>, <span
+                              class="bold-strong">K_<wbr>MK_<wbr>SYNC_<wbr>OK</span>, <span
                               class="bold-strong">K_<wbr>MK_<wbr>SYNC_<wbr>RIGHT</span> et <span
                               class="bold-strong">K_<wbr>MK_<wbr>SYNC_<wbr>PARAM</span> (<span
                               class="bold-strong">mk_<wbr>call_<wbr>unblock</span>).</td>
                      </tr>
                      <tr>
-                        <td><span class="gray">K_MK_ERROR_SYNC3</span></td>
+                        <td><span class="gray">K_<wbr>MK_<wbr>ERROR_<wbr>SYNC3</span></td>
                         <td>La fonction de synchronisation appliquée à une tâche bloquée a retourné un code
                            différent de
-                           <span class="bold-strong">K_MK_SYNC_OK</span> et <span
+                           <span class="bold-strong">K_<wbr>MK_<wbr>SYNC_<wbr>OK</span> et <span
                               class="bold-strong">K_<wbr>MK_<wbr>SYNC_<wbr>INHIB</span> (<span
                               class="bold-strong">mk_<wbr>call_<wbr>unblock</span>).
                         </td>
                      </tr>
                      <tr>
-                        <td><span class="gray">K_MK_ERROR_SYNC4</span></td>
+                        <td><span class="gray">K_<wbr>MK_<wbr>ERROR_<wbr>SYNC4</span></td>
                         <td>Une suspension a été demandée depuis un vecteur d'interruption après l'envoi d'un
                            message malgré les contrôles réalisés en amont
                            (<span class="bold-strong">mk_<wbr>call_<wbr>synchronise</span>).</td>
@@ -515,7 +541,7 @@
             <p>Le traitement de ces erreurs est décrit dans l'article <a href="./handler.html"><span
                      class="bold-strong">Traiter les erreurs avec les gestionnaires</span></a>.</p>
 
-            <h2>6. Les objets antagonistes</h2>
+            <h2 id="s6">6. Les objets antagonistes</h2>
             <p>Une boîte de messages contient deux objets de synchronisation distincts qui contiennent chacun leur
                propre
                liste de
@@ -546,7 +572,7 @@
                l'objet <span class="bold-strong">poster</span>.
             </p>
 
-            <h2>7. Créer un objet de synchronisation</h2>
+            <h2 id="s7">7. Créer un objet de synchronisation</h2>
             <p>La création d'un nouvel objet de synchronisation nécessite les étapes suivantes :</p>
             <ul>
                <li><span class="gray">✔</span>Définir un nouvel identifiant dans l'énumération <span
@@ -574,32 +600,59 @@
                   le
                   même modèle que les fonctions existantes.</li>
             </ul>
-      </section>
 
-      <section>
-         <div class="button-article">
-            <a href="./syscall.html">
-               <div>
-                  <p>&lt;</p>
-                  <p>Modifier le noyau et créer des appels système</p>
-               </div>
-            </a> <a href="../progress/progress.html">
-               <div>
-                  <p>Les symboles et la résolution dynamique</p>
-                  <p>></p>
-               </div>
-            </a>
-         </div>
-      </section>
+            <nav class="pager" aria-label="Articles voisins">
+               <a class="pager-prev" href="./syscall.html"><span class="pager-label"><svg width="18" height="18"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M19 12H5M11 6l-6 6 6 6" />
+                     </svg>Précédent</span><span class="pager-title">Modifier le noyau et créer des appels
+                     système</span></a>
+               <a class="pager-next" href="../progress/progress.html"><span class="pager-label">Suivant<svg width="18"
+                        height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                     </svg></span><span class="pager-title">L'ordonnanceur et le registre de
+                     priorité</span></a>
+            </nav>
+            <a class="back-link" href="./index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M19 12H5M11 6l-6 6 6 6" />
+               </svg> Retour au parcours</a>
+         </article>
+
+         <aside class="article-aside">
+            <div class="aside-card">
+               <p class="aside-title">Dans cet article</p>
+               <nav class="toc" aria-label="Sommaire">
+                  <a href="#s1">1. Principe des mécanismes de synchronisation et de libération</a>
+                  <a href="#s1-1" class="is-sub">La disposition mémoire des objets</a>
+                  <a href="#s1-2" class="is-sub">Le prototype des fonctions de synchronisation</a>
+                  <a href="#s1-3" class="is-sub">La récupération du résultat</a>
+                  <a href="#s2">2. La fonction mk_call_synchronise</a>
+                  <a href="#s3">3. La fonction mk_call_block</a>
+                  <a href="#s4">4. La fonction mk_call_unblock</a>
+                  <a href="#s5">5. Les erreurs de synchronisation</a>
+                  <a href="#s6">6. Les objets antagonistes</a>
+                  <a href="#s7">7. Créer un objet de synchronisation</a>
+               </nav>
+            </div>
+         </aside>
+      </div>
    </main>
 
-   <footer>
-      <div>
-         <p>La Fabrique du MCU.</p>
-         <p>Copyright © 2024-2026, All rights reserved.</p>
+   <footer class="site-footer">
+      <div class="wrap">
+         <p>La Fabrique du MCU · Copyright © 2024-2026</p>
+         <nav class="footer-nav" aria-label="Pied de page">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <!--a href="../code-externe/index.html">Loader</a-->
+            <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="../contact/contact.html">Contact</a>
+         </nav>
       </div>
    </footer>
-
 </body>
 
 </html>

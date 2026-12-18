@@ -1,10 +1,3 @@
-/* ************************************************************************** */
-/* Pages d'articles                                                           */
-/* À charger après home.css et parcours.css. Remplace style.css, template.css */
-/* et code.css pour les articles migrés : le contenu HTML des articles reste  */
-/* identique, seule sa présentation est définie ici.                          */
-/* ************************************************************************** */
-
 .site-nav a[aria-current="true"] {
    padding-bottom: 2px;
    border-bottom: 2px solid var(--green);
@@ -185,6 +178,18 @@ html {
    font-weight: 600;
 }
 
+.article-body strong,
+.article-body .bold-strong {
+   color: rgb(215, 207, 192);
+   font-weight: 600;
+}
+
+
+.article-body .bold-green {
+   color: var(--green);
+   font-weight: 600;
+}
+
 .article-body .bold {
    color: var(--green);
    font-weight: 600;
@@ -270,6 +275,9 @@ html {
 /* Encadrés : définitions (.comment) et questions (.answer)                   */
 
 .article-body .comment,
+.article-body .warning,
+.article-body .prototype-comment,
+.article-body .prototype-warning,
 .article-body .answer {
    display: flex;
    align-items: center;
@@ -281,13 +289,37 @@ html {
    background: rgba(43, 188, 138, 0.08);
 }
 
-.article-body .answer {
+.article-body .prototype {
+   padding: 4px 0 8px;
+   background: var(--gray-medium);
+}
+
+
+.article-body .prototype ul {
+   margin: 2em 0 2em 0;
+   padding-left: 1em;
+   list-style-type: none;
+}
+
+.article-body .prototype pre.code {
+   background: var(--gray-medium);
+   border: none;
+   margin: 0;
+   padding: 0;
+}
+
+.article-body .answer,
+.article-body .warning,
+.article-body .prototype-warning {
    border-left-color: var(--orange);
    background: rgba(228, 139, 73, 0.08);
 }
 
+
 .article-body .comment-logo,
-.article-body .answer-logo {
+.article-body .answer-logo,
+.article-body .warning-logo,
+.article-body .prototype-logo {
    flex: none;
    margin: 0;
    font-family: "Noto Color Emoji", sans-serif;
@@ -298,7 +330,9 @@ html {
 }
 
 .article-body .comment p,
-.article-body .answer p {
+.article-body .answer p,
+.article-body .warning p,
+.article-body .prototype p {
    margin-bottom: 12px;
    color: #e6e6e6;
    font-size: 18px;
@@ -307,18 +341,27 @@ html {
 
 .article-body .comment p:last-child,
 .article-body .answer p:last-child,
-.article-body .comment-text p:last-child {
+.article-body .warning p:last-child,
+.article-body .prototype p:last-child,
+.article-body .comment-text p:last-child,
+.article-body .answer-text p:last-child,
+.article-body .warning-text p:last-child,
+.article-body .prototype-text p:last-child {
    margin-bottom: 0;
 }
 
 .article-body .comment p.comment-logo,
-.article-body .answer p.answer-logo {
+.article-body .answer p.answer-logo,
+.article-body .warning p.warning-logo,
+.article-body .prototype p.prototype-logo {
    margin-bottom: 0;
    font-size: 2.4rem;
 }
 
 .comment-text,
-.answer-text {
+.answer-text,
+.warning-text,
+.prototype-text {
    display: flex;
    flex-direction: column;
    min-width: 0;
@@ -408,6 +451,58 @@ html {
 }
 
 /* ************************************************************************** */
+/* Tableaux                                                                   */
+.article-body .table-scroll-container {
+   margin: 0 0 28px;
+   overflow-x: auto;
+   border: 1px solid var(--line);
+   border-radius: 12px;
+   scrollbar-width: thin;
+}
+
+.article-body table {
+   width: 100%;
+   min-width: 560px;
+   border-collapse: collapse;
+   background: var(--surface);
+}
+
+.article-body th {
+   padding: 12px 18px;
+   border-bottom: 1px dotted var(--line-strong);
+   color: var(--white);
+   font-size: 17px;
+   font-weight: 600;
+   text-align: left;
+   white-space: nowrap;
+}
+
+.article-body td {
+   padding: 12px 18px;
+   border-bottom: 1px solid var(--line);
+   color: #d6d6d6;
+   font-size: 17px;
+   line-height: 1.45;
+   vertical-align: middle;
+}
+
+.article-body td.center {
+   text-align: center;
+}
+
+.article-body tr:last-child td {
+   border-bottom: 0;
+}
+
+.article-body table.fixed {
+   table-layout: fixed;
+}
+
+.article-body table.fixed th {
+   white-space: normal;
+}
+
+/* ************************************************************************** */
 /* Code                                                                       */
 
 .article-body pre.code {
@@ -434,11 +529,11 @@ html {
 
 .code .keyword,
 .code .type {
-   color: var(--orange);
+   color: #c9c;
 }
 
 .code .number {
-   color: var(--green);
+   color: #f99157;
 }
 
 .code .string {
@@ -455,7 +550,7 @@ html {
 
 .code .function,
 .code .field {
-   color: var(--white);
+   color: rgb(215, 207, 192);
 }
 
 .code .define {
@@ -465,6 +560,12 @@ html {
 .code .define-underline {
    color: #9ad1f1;
    text-decoration: underline;
+}
+
+/* Mise en évidence dans le code (next / previous) */
+.code .default-orange {
+   color: var(--orange);
+   font-weight: 600;
 }
 
 /* ************************************************************************** */
@@ -537,6 +638,22 @@ html {
 }
 
 /* ************************************************************************** */
+/* Page d'état (articles/progress/progress.html)                              */
+
+.status {
+   padding-bottom: 80px;
+}
+
+.status-art {
+   display: block;
+   margin: 0 0 28px;
+}
+
+.status .button {
+   margin-top: 8px;
+}
+
+/* ************************************************************************** */
 /* Mobile                                                                     */
 
 @media screen and (max-width: 640px) {
@@ -583,26 +700,15 @@ html {
    .article-body .answer-logo {
       font-size: 2rem;
    }
+
+   .article-body .prototype pre.code {
+      margin-bottom: 2em;
+   }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
    .pager a {
       transition: none;
    }
-}
-
-/* ************************************************************************** */
-/* Page d'état (articles/progress/progress.html)                              */
-
-.status {
-   padding-bottom: 80px;
-}
-
-.status-art {
-   display: block;
-   margin: 0 0 28px;
-}
-
-.status .button {
-   margin-top: 8px;
 }

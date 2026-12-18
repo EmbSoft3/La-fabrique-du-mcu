@@ -10,32 +10,54 @@
    <link rel="icon" type="image/png" href="../../favicon.png">
    <link rel="preload" href="../../assets/fonts/NotoColorEmoji-Regular.woff2" as="font" type="font/woff2" crossorigin>
    <link rel="canonical" href="https://lafabriquedumcu.com/articles/rtos/mpu.html">
-   <link href="../../assets/css/style.css" rel="stylesheet">
-   <link href="../../assets/css/template.css" rel="stylesheet">
-   <link href="../../assets/css/mk.css" rel="stylesheet">
-   <link href="../../assets/css/code.css" rel="stylesheet">
    <link href="../../assets/css/fonts.css" rel="stylesheet">
+   <link href="../../assets/css/home.css" rel="stylesheet">
+   <link href="../../assets/css/parcours.css" rel="stylesheet">
+   <link href="../../assets/css/article.css" rel="stylesheet">
 </head>
 
 <body>
-   <header>
-      <div>
-         <a href="../../index.html"><span>✔ </span>La Fabrique du MCU</a>
-      </div>
-      <div class="onglet">
-         <nav>
-            <a href="./index.html">MK</a>
+   <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+   <header class="site-header">
+      <div class="wrap">
+         <a class="logo" href="../../index.html">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+               aria-hidden="true">
+               <rect x="6" y="6" width="12" height="12" rx="1" />
+               <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+            </svg>
+            La Fabrique du MCU
+         </a>
+         <nav class="site-nav" aria-label="Navigation principale">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html" aria-current="true">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <!--a href="../code-externe/index.html">Loader</a-->
             <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href="../contact/contact.html">Contact</a>
-            <a href="./api.html"> 🔍</a>
+            <a class="search-link" href="../rtos/api.html" aria-label="Rechercher dans la documentation">
+               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+                  aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-4-4" />
+               </svg>
+            </a>
          </nav>
       </div>
    </header>
 
-   <main>
-      <section class="mk">
-         <div>
-            <h1 class="title-article">Protéger son programme avec Mk</h1>
+   <main id="contenu">
+
+      <section class="wrap article-head" aria-labelledby="titre-article">
+         <nav class="crumb" aria-label="Fil d'Ariane"><a href="../../index.html">Accueil</a> › <a href="./index.html">Le
+               système d'exploitation Mk</a> › <span aria-current="page">Protéger son programme avec Mk</span></nav>
+         <h1 id="titre-article">Protéger son programme avec Mk</h1>
+      </section>
+
+      <div class="wrap article-layout">
+
+         <article class="article-body">
             <p>Mk offre un ensemble de mécanismes pour protéger un programme. Cet article présente la méthodologie à
                utiliser pour déclarer et placer ses variables en mémoire, créer des tâches privilégiées, partager
                des données et gérer
@@ -324,7 +346,7 @@
             </div>
             <br>
 
-            <h2>2. Créer des tâches privilégiées</h2>
+            <h2 id="s2">2. Créer des tâches privilégiées</h2>
 
             <p>Une tâche privilégiée est créée en utilisant la fonction <span class="bold-strong">mk_task_create</span>
                et en spécifiant l'attribut <span class="bold-strong">K_MK_TYPE_PRIVILEGED</span> lors de la
@@ -394,7 +416,7 @@
                </div>
             </div>
 
-            <h2>3. Créer des tâches non privilégiées</h2>
+            <h2 id="s3">3. Créer des tâches non privilégiées</h2>
 
             <p>Une tâche non privilégiée peut être créée en spécifiant l'attribut <span
                   class="bold-strong">K_<wbr>MK_<wbr>TYPE_<wbr>DEFAULT</span>. Elle s'exécute avec le bit <span
@@ -440,7 +462,7 @@
                d'interruption ou encore depuis le programme
                principal.</p>
 
-            <h2>4. Partager des données</h2>
+            <h2 id="s4">4. Partager des données</h2>
 
             <p>Dans l'écosystème <span class="bold-strong">Mk</span>, les boîtes de messages peuvent être utilisées pour
                partager des données entre
@@ -969,7 +991,7 @@
             </div>
             <br>
 
-            <h2>5. Gérer les erreurs</h2>
+            <h2 id="s5">5. Gérer les erreurs</h2>
 
             <p>Les erreurs peuvent être gérées par <span class="bold-strong">Mk</span> de plusieurs manières. La
                première consiste à utiliser le code de retour des fonctions. Chaque fonction qui réalise un appel
@@ -1113,7 +1135,7 @@ l_result = <span class="function">mk_handler_set</span> ( &l_kernelCallbackHandl
                pas été arrêtée.
             </p>
 
-            <h2>6. Conclusion</h2>
+            <h2 id="s6">6. Conclusion</h2>
             <p>Le modèle de protection de <span class="bold-strong">Mk</span> repose sur le placement des données dans
                la mémoire et sur le contrôle des permissions lors des appels système.</p>
             <p> Correctement mis en œuvre, ce modèle
@@ -1128,36 +1150,53 @@ l_result = <span class="function">mk_handler_set</span> ( &l_kernelCallbackHandl
             <p>L'emplacement et la taille des buffers, l'attribut des boîtes de messages et le traitement des erreurs
                doivent
                donc être choisis avec rigueur.</p>
+            <nav class="pager" aria-label="Articles voisins">
+               <a class="pager-prev" href="./mpu_settings.html"><span class="pager-label"><svg width="18" height="18"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M19 12H5M11 6l-6 6 6 6" />
+                     </svg>Précédent</span><span class="pager-title">Le modèle de protection de Mk</span></a>
+               <a class="pager-next" href="./pool.html"><span class="pager-label">Suivant<svg width="18" height="18"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                     </svg></span><span class="pager-title">Gérer les pools mémoire</span></a>
+            </nav>
+            <a class="back-link" href="./index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M19 12H5M11 6l-6 6 6 6" />
+               </svg> Retour au parcours</a>
+         </article>
 
+         <aside class="article-aside">
+            <div class="aside-card">
+               <p class="aside-title">Dans cet article</p>
+               <nav class="toc" aria-label="Sommaire">
+                  <a href="#variables">1. Déclarer et protéger ses variables</a>
+                  <a href="#s2">2. Créer des tâches privilégiées</a>
+                  <a href="#s3">3. Créer des tâches non privilégiées</a>
+                  <a href="#s4">4. Partager des données</a>
+                  <a href="#s5">5. Gérer les erreurs</a>
+                  <a href="#s6">6. Conclusion</a>
+               </nav>
+            </div>
+         </aside>
 
-         </div>
-      </section>
-
-      <section>
-         <div class="button-article">
-            <a href="./mpu_settings.html">
-               <div>
-                  <p>&lt;</p>
-                  <p>Le modèle de protection de Mk</p>
-               </div>
-            </a> <a href="./pool.html">
-               <div>
-                  <p>Gérer les pools mémoire</p>
-                  <p>></p>
-               </div>
-            </a>
-         </div>
-      </section>
+      </div>
 
    </main>
 
-   <footer>
-      <div>
-         <p>La Fabrique du MCU.</p>
-         <p>Copyright © 2024-2026, All rights reserved.</p>
+   <footer class="site-footer">
+      <div class="wrap">
+         <p>La Fabrique du MCU · Copyright © 2024-2026</p>
+         <nav class="footer-nav" aria-label="Pied de page">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <!--a href="../code-externe/index.html">Loader</a-->
+            <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="../contact/contact.html">Contact</a>
+         </nav>
       </div>
    </footer>
-
 </body>
 
 </html>

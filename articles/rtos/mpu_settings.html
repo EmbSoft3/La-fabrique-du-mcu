@@ -10,32 +10,54 @@
    <link rel="icon" type="image/png" href="../../favicon.png">
    <link rel="preload" href="../../assets/fonts/NotoColorEmoji-Regular.woff2" as="font" type="font/woff2" crossorigin>
    <link rel="canonical" href="https://lafabriquedumcu.com/articles/rtos/mpu_settings.html">
-   <link href="../../assets/css/style.css" rel="stylesheet">
-   <link href="../../assets/css/template.css" rel="stylesheet">
-   <link href="../../assets/css/mk.css" rel="stylesheet">
-   <link href="../../assets/css/code.css" rel="stylesheet">
    <link href="../../assets/css/fonts.css" rel="stylesheet">
+   <link href="../../assets/css/home.css" rel="stylesheet">
+   <link href="../../assets/css/parcours.css" rel="stylesheet">
+   <link href="../../assets/css/article.css" rel="stylesheet">
 </head>
 
 <body>
-   <header>
-      <div>
-         <a href="../../index.html"><span>✔ </span>La Fabrique du MCU</a>
-      </div>
-      <div class="onglet">
-         <nav>
-            <a href="./index.html">MK</a>
+   <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+   <header class="site-header">
+      <div class="wrap">
+         <a class="logo" href="../../index.html">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+               aria-hidden="true">
+               <rect x="6" y="6" width="12" height="12" rx="1" />
+               <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+            </svg>
+            La Fabrique du MCU
+         </a>
+         <nav class="site-nav" aria-label="Navigation principale">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html" aria-current="true">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <!--a href="../code-externe/index.html">Loader</a-->
             <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href="../contact/contact.html">Contact</a>
-            <a href="./api.html"> 🔍</a>
+            <a class="search-link" href="../rtos/api.html" aria-label="Rechercher dans la documentation">
+               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+                  aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-4-4" />
+               </svg>
+            </a>
          </nav>
       </div>
    </header>
 
-   <main>
-      <section class="mk">
-         <div>
-            <h1 class="title-article">Le modèle de protection de Mk</h1>
+   <main id="contenu">
+
+      <section class="wrap article-head" aria-labelledby="titre-article">
+         <nav class="crumb" aria-label="Fil d'Ariane"><a href="../../index.html">Accueil</a> › <a href="./index.html">Le
+               système d'exploitation Mk</a> › <span aria-current="page">Le modèle de protection de Mk</span></nav>
+         <h1 id="titre-article">Le modèle de protection de Mk</h1>
+      </section>
+
+      <div class="wrap article-layout">
+
+         <article class="article-body">
             <p>Le noyau <span class="bold-strong">Mk</span> implémente un environnement sécurisé qui isole les tâches
                critiques de l'espace utilisateur non privilégié. L'objectif est de limiter l'impact que pourrait avoir
                une tâche utilisateur ou un code arbitraire malveillant ou défectueux. </p>
@@ -51,7 +73,7 @@
                   class="bold-strong">MPU</span>
                (Memory Protection Unit), sur les droits attribués aux tâches
                et sur l'organisation mémoire du processeur. </p>
-            <h2>1. Protection matérielle</h2>
+            <h2 id="s1">1. Protection matérielle</h2>
             <p>L'isolation matérielle offerte par <span class="bold-strong">Mk</span> repose sur les deux mécanismes
                suivants :</p>
             <ul>
@@ -74,7 +96,7 @@
                protégée
                déclenche une exception matérielle de type <span class="bold-strong">MemManage Fault</span>.</p>
 
-            <h2>2. Protection logicielle</h2>
+            <h2 id="s2">2. Protection logicielle</h2>
 
             <p>L'isolation entre les tâches est aussi renforcée par une surveillance logicielle effectuée lors de
                chaque
@@ -121,7 +143,7 @@
                libre
                à l'utilisateur.</p>
 
-            <h2>3. Fonctionnement de la MPU</h2>
+            <h2 id="s3">3. Fonctionnement de la MPU</h2>
             <p>La <span class="bold-strong">MPU</span> du processeur Cortex-M7 est constituée de 8 ou 16 régions
                configurables (8 sur STM32F7). Chaque région permet d'appliquer une configuration
                spécifique à une plage de
@@ -272,7 +294,7 @@
                autres sections et régions de la <span class="bold-strong">MPU</span> pour couvrir l'ensemble des
                besoins de l'application.</p>
 
-            <h2>5. Protection des périphériques</h2>
+            <h2 id="s5">5. Protection des périphériques</h2>
 
             <p>Dans la <span class="underline">figure 1</span>, on peut remarquer que la région 1 couvre
                l'intégralité
@@ -365,7 +387,7 @@
                adressable (4 Go) et possède les bons attributs. Cette région couvre le besoin à la fois pour les
                périphériques et la mémoire <span class="bold-strong">DMA</span>. </p>
 
-            <h2>6. Contexte d'interruption et MSP</h2>
+            <h2 id="s6">6. Contexte d'interruption et MSP</h2>
 
             <p>Le noyau exécute l'ensemble de son travail dans un contexte d'interruption. Il utilise donc la
                pile principale (<span class="bold-strong">MSP</span>). Les attributs de cette zone mémoire sont
@@ -383,7 +405,7 @@
                </div>
             </div>
 
-            <h2>7. Mécanismes de détection des zones non privilégiées</h2>
+            <h2 id="s7">7. Mécanismes de détection des zones non privilégiées</h2>
 
             <p>Le noyau détecte si une opération mémoire est effectuée dans une zone privilégiée en exécutant la
                fonction
@@ -411,7 +433,7 @@
                </div>
             </div>
 
-            <h2>8. Le partage des données</h2>
+            <h2 id="s8">8. Le partage des données</h2>
 
             <p>Le noyau <span class="bold-strong">Mk</span> déclare la plupart de ses données internes dans la section
                <span class="bold-strong">.mk_<wbr>privileged_<wbr>ro_<wbr>memory</span> (région 4). Cette section est
@@ -441,7 +463,7 @@
                   class="bold-strong">K_<wbr>MK_<wbr>AREA_<wbr>UNPROTECTED</span> autorisant ainsi l'utilisation de
                l'objet de synchronisation par les deux types de tâches.</p>
 
-            <h2>9. Conclusion</h2>
+            <h2 id="s9">9. Conclusion</h2>
 
             <p>Le modèle de protection proposé par <span class="bold-strong">Mk</span> repose sur une barrière entre le
                monde privilégié et le monde non privilégié. Il est construit autour du bit <span
@@ -475,35 +497,56 @@
                changement de contexte. Cette évolution apportera plus de flexibilité, au détriment de la simplicité de
                configuration.
             </p>
+            <nav class="pager" aria-label="Articles voisins">
+               <a class="pager-prev" href="./task.html"><span class="pager-label"><svg width="18" height="18"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M19 12H5M11 6l-6 6 6 6" />
+                     </svg>Précédent</span><span class="pager-title">Créer et manipuler des tâches</span></a>
+               <a class="pager-next" href="./mpu.html"><span class="pager-label">Suivant<svg width="18" height="18"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                     </svg></span><span class="pager-title">Protéger son programme avec Mk</span></a>
+            </nav>
+            <a class="back-link" href="./index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M19 12H5M11 6l-6 6 6 6" />
+               </svg> Retour au parcours</a>
+         </article>
 
-         </div>
-      </section>
+         <aside class="article-aside">
+            <div class="aside-card">
+               <p class="aside-title">Dans cet article</p>
+               <nav class="toc" aria-label="Sommaire">
+                  <a href="#s1">1. Protection matérielle</a>
+                  <a href="#s2">2. Protection logicielle</a>
+                  <a href="#s3">3. Fonctionnement de la MPU</a>
+                  <a href="#linker">4. Paramétrage de la MPU</a>
+                  <a href="#s5">5. Protection des périphériques</a>
+                  <a href="#s6">6. Contexte d'interruption et MSP</a>
+                  <a href="#s7">7. Mécanismes de détection des zones non privilégiées</a>
+                  <a href="#s8">8. Le partage des données</a>
+                  <a href="#s9">9. Conclusion</a>
+               </nav>
+            </div>
+         </aside>
 
-      <section>
-         <div class="button-article">
-            <a href="./task.html">
-               <div>
-                  <p>&lt;</p>
-                  <p>Créer et manipuler des tâches</p>
-               </div>
-            </a> <a href="./mpu.html">
-               <div>
-                  <p>Protéger son programme avec Mk</p>
-                  <p>></p>
-               </div>
-            </a>
-         </div>
-      </section>
+      </div>
 
    </main>
 
-   <footer>
-      <div>
-         <p>La Fabrique du MCU.</p>
-         <p>Copyright © 2024-2026, All rights reserved.</p>
+   <footer class="site-footer">
+      <div class="wrap">
+         <p>La Fabrique du MCU · Copyright © 2024-2026</p>
+         <nav class="footer-nav" aria-label="Pied de page">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <!--a href="../code-externe/index.html">Loader</a-->
+            <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="../contact/contact.html">Contact</a>
+         </nav>
       </div>
    </footer>
-
 </body>
 
 </html>
