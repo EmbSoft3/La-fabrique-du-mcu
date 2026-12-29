@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <meta name="description"
+      content="Principes du chargement dynamique de Mk : relocalisation, résolution de symboles, table des symboles du noyau et fonctionnement du loader sur Cortex-M7 sans MMU.">
+   <title>Principes du chargement dynamique de code | La Fabrique du MCU</title>
+   <link rel="icon" type="image/png" href="../../favicon.png">
+   <link rel="preload" href="../../assets/fonts/NotoColorEmoji-Regular.woff2" as="font" type="font/woff2" crossorigin>
+   <link rel="canonical" href="https://lafabriquedumcu.com/articles/loader/principe.html">
+   <link href="../../assets/css/fonts.css" rel="stylesheet">
+   <link href="../../assets/css/home.css" rel="stylesheet">
+   <link href="../../assets/css/parcours.css" rel="stylesheet">
+   <link href="../../assets/css/article.css" rel="stylesheet">
+</head>
+
+<body>
+   <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+   <header class="site-header">
+      <div class="wrap">
+         <a class="logo" href="../../index.html">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+               aria-hidden="true">
+               <rect x="6" y="6" width="12" height="12" rx="1" />
+               <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+            </svg>
+            La Fabrique du MCU
+         </a>
+         <nav class="site-nav" aria-label="Navigation principale">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <a href="../loader/index.html" aria-current="true">Loaders</a>
+            <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="../contact/contact.html">Contact</a>
+            <a class="search-link" href="../rtos/api.html" aria-label="Rechercher dans la documentation">
+               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+                  aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-4-4" />
+               </svg>
+            </a>
+         </nav>
+      </div>
+   </header>
+
+   <main id="contenu">
+
+      <section class="wrap article-head" aria-labelledby="titre-article">
+         <nav class="crumb" aria-label="Fil d'Ariane"><a href="../../index.html">Accueil</a> › <a href="./index.html">Le
+               chargement dynamique de code</a> › <span aria-current="page">Principes du chargement dynamique de
+               code</span>
+         </nav>
+         <h1 id="titre-article">Principes du chargement dynamique de code</h1>
+      </section>
+
+      <div class="wrap article-layout">
+
+         <article class="article-body">
+            <p>
+               Cet article présente les principes du chargement dynamique de code. Il expose la nécessité de celui-ci,
+               les problèmes qu'il résout sur un microcontrôleur dépourvu de MMU et comment les différents modules du
+               loader
+               coopèrent pour charger et exécuter une application stockée sur un média externe.
+            </p>
+
+            <h2 id="s1">1. Présentation</h2>
+
+            <p>
+               Le loader de <strong>Mk</strong> est capable d'exécuter des applications qui n'ont pas été compilées avec
+               le noyau.
+               Du point de vue de <strong>Mk</strong>, une application est un fichier ELF32 stocké sur un système de
+               fichiers.
+               Celles-ci peuvent être lues par son chargeur dynamique, copiées en
+               mémoire RAM puis relocalisées afin d'être correctement exécutées.
+            </p>
+            <p>
+               Cette approche présente plusieurs avantages :
+            </p>
+            <ul>
+               <li><span class="gray">✔</span>Le noyau et les applications sont compilés <strong>séparément</strong>.
+                  Une application peut donc être ajoutée ou modifiée sans reprogrammer le microcontrôleur.</li>
+               <li><span class="gray">✔</span>Les applications accèdent à l'API du noyau sans y être liées statiquement.
+               </li>
+               <li><span class="gray">✔</span>Des <strong>bibliothèques partagées</strong> peuvent être chargées à la
+                  demande et utilisées par plusieurs applications.</li>
+            </ul>
+
+            <h2 id="s2">2. Le problème de l'édition de liens</h2>
+
+            <p>
+               Dans un firmware classique, l'éditeur de liens fixe l'adresse de chaque fonction et de chaque variable
+               lors de la compilation. Le programme obtenu est complet et toutes ses références sont connues.
+            </p>
+            <p>
+               Une application externe est dans une situation différente. Au moment de sa compilation, deux informations
+               lui manquent :
+            </p>
+            <div class="table-scroll-container">
+               <table>
+                  <colgroup>
+                     <col style="width: 25%">
+                     <col style="width: 50%">
+                     <col style="width: 25%">
+                  </colgroup>
+                  <thead>
+                     <tr>
+                        <th>Information inconnue</th>
+                        <th>Conséquence</th>
+                        <th>Solution</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td><span class="gray">L'adresse où l'application sera chargée en RAM</span></td>
+                        <td>Les adresses absolues contenues dans le code et dans les données sont erronées.</td>
+                        <td>La <strong>relocalisation</strong></td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">L'adresse des fonctions du noyau</span></td>
+                        <td>L'application ne peut pas appeler les fonctions de l'API car leurs adresses peuvent changer
+                           à chaque nouvelle compilation du noyau.</td>
+                        <td>La <strong>résolution de symboles</strong></td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+            <br>
+            <p>
+               Ces deux problèmes sont solutionnés par le loader lors du chargement de l'application.
+            </p>
+
+            <h2 id="s3">3. Les notions à connaître</h2>
+
+            <p>
+               La table ci-dessous présente le vocabulaire utilisé dans la suite de ce parcours :
+            </p>
+            <div class="table-scroll-container">
+               <table>
+                  <thead>
+                     <tr>
+                        <th>Notion</th>
+                        <th>Définition</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td><span class="gray">Symbole</span></td>
+                        <td>Nom unique associé à une fonction, une variable ou un objet du programme.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">Résolution statique</span></td>
+                        <td>Détermination de l'adresse des symboles connus du compilateur à l'édition des liens
+                           (linker).</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">Résolution dynamique</span></td>
+                        <td>Détermination de l'adresse d'un symbole au chargement du programme (bibliothèque partagée,
+                           etc.)
+                        </td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">Relocalisation</span></td>
+                        <td>Modification d'une adresse pour qu'elle reste valide lorsque le programme est chargé à une
+                           adresse différente de celle prévue lors de l'édition de liens.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">Chargement dynamique</span></td>
+                        <td>Copie d'un programme depuis un média de stockage vers la RAM et résolution de ses
+                           références afin qu'il puisse s'exécuter.</td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+            <br>
+
+            <h2 id="s4">4. Un système sans MMU</h2>
+
+            <p>
+               Sur un ordinateur doté d'une MMU, chaque processus dispose de son propre espace d'adressage virtuel. Tous
+               les programmes peuvent donc être liés à la même adresse virtuelle. Le système d'exploitation se charge
+               alors de les placer où il veut dans la mémoire physique.
+            </p>
+            <p>
+               Malheureusement, dans la majorité des cas, les microcontrôleurs ne sont pas équipés de MMU. L'espace
+               d'adressage
+               est unique et est partagé par le noyau et toutes ses applications. </p>
+            <p>Étant donné que le noyau <strong>Mk</strong> s'exécute sur un Cortex-M7, il ne bénéficie pas
+               des avantages précédents. Il met alors en œuvre la stratégie ci-dessous pour charger une application :
+            </p>
+            <ul>
+               <li><span class="gray">✔</span>Il alloue une page mémoire de taille fixe dans la mémoire
+                  RAM et copie les segments du fichier ELF aux bonnes adresses dans cette page. La taille de la
+                  page
+                  étant limitée, le code et les données
+                  de l'application doivent obligatoirement tenir dans celle-ci.</li>
+               <li><span class="gray">✔</span>Il résout et relocalise toutes les références du programme durant son
+                  chargement. Les
+                  liaisons tardives des fonctions (type <span class="bold-strong">R_ARM_JUMP_SLOT</span>) n'étant pas
+                  supportées par le loader. </li>
+            </ul>
+
+            <h2 id="s5">5. Vue d'ensemble du mécanisme</h2>
+
+            <p>
+               Le mécanisme de chargement d'une application externe est décomposé en deux parties. La première
+               consiste à préparer le firmware contenant le loader et les symboles de l'API qui sera exposée. Celle-ci
+               est réalisée
+               à la compilation du noyau. La seconde consiste à charger les applications externes.
+               Celle-ci est réalisée par le loader pendant l'exécution du noyau.
+            </p>
+            <figure>
+               <img src="../../images/loader/loader-overview.svg" alt="Vue d'ensemble du chargement dynamique">
+               <figcaption>
+                  <span class="underline">Figure 1</span> : préparation de la table des symboles et chargement d'une
+                  application.
+               </figcaption>
+            </figure>
+            <p>
+               La figure ci-dessus détaille les deux processus précédents.</p>
+
+            <h3 id="s5-1">Préparation du firmware</h3>
+
+            <p>À la fin de la compilation du noyau, l'outil
+               <span class="bold-strong">sym2srec</span> extrait les tables <span class="bold-strong">.symtab</span> et
+               <span class="bold-strong">.strtab</span> du fichier <span class="bold-strong">Mk-Strip.elf</span> afin de
+               construire une table de hachage contenant l'ensemble des symboles du noyau. Il regroupe ensuite le tout
+               dans un nouveau
+               fichier de programmation <span class="bold-strong">Mk.srec</span> qui sera le fichier écrit
+               dans la mémoire FLASH du microcontrôleur. Ce mécanisme permet au noyau de <span
+                  class="underline">connaître l'adresse de
+                  chacun des symboles de son API</span>.
+            </p>
+
+            <h3 id="s5-2">Chargement d'une application</h3>
+
+            <p>
+               Pendant l'exécution du noyau, lorsqu'une application externe doit être chargée, le loader exécute les
+               étapes
+               ci-dessous :
+            </p>
+            <ul>
+               <li><span class="gray">✔</span> le fichier ELF est ouvert en lecture seule et
+                  son en-tête est validé.</li>
+               <li><span class="gray">✔</span> les segments chargeables sont copiés dans la
+                  page mémoire allouée et les données non initialisées (<span class="bold-strong">.bss</span>) sont
+                  mises à zéro.</li>
+               <li><span class="gray">✔</span> la table dynamique est analysée pour localiser
+                  les tables de symboles, de chaînes, de hachage et de relocalisation.</li>
+               <li><span class="gray">✔</span> si nécessaire, les symboles non définis par l'application sont
+                  recherchés, d'abord dans les bibliothèques externes, puis dans la table des symboles du noyau.</li>
+               <li><span class="gray">✔</span> les entrées de relocalisation supportées sont ensuite traitées
+                  (<span class="bold-strong">R_ARM_RELATIVE</span>, <span class="bold-strong">R_ARM_ABS32</span>, <span
+                     class="bold-strong">R_ARM_GLOB_DAT</span>).</li>
+               <li><span class="gray">✔</span> l'adresse de démarrage (<span class="bold-strong">baseAddr +
+                     e_entry</span>) est retournée à l'appelant. Celle-ci sera utilisée comme point d'entrée de
+                  la première tâche applicative.
+               </li>
+            </ul>
+            <p>
+               Les symboles du noyau étant résolus à l'exécution, l'application n'a pas besoin de connaître leurs
+               adresses lors de sa compilation. Elle les déclare simplement avec le mot-clé <span
+                  class="bold-strong">extern</span> ou avec le prototype de la fonction.
+            </p>
+
+            <h2 id="s6">6. Conclusion</h2>
+
+            <p>
+               Le chargement dynamique de code est un mécanisme complexe qui nécessite une bonne connaissance des
+               formats de fichiers exécutables et de la chaîne de compilation. Dans la suite de ce parcours, nous
+               aborderons donc chacune des notions énoncées ci-dessus étape par étape pour faciliter au mieux
+               votre compréhension de tous les mécanismes utilisés par un loader.
+            </p>
+
+
+            <nav class="pager" aria-label="Articles voisins">
+               <span></span>
+               <a class="pager-next" href="../progress/progress.html"><span class="pager-label">Suivant<svg width="18"
+                        height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                     </svg></span><span class="pager-title">Le format ELF32</span></a>
+            </nav>
+            <a class="back-link" href="./index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M19 12H5M11 6l-6 6 6 6" />
+               </svg> Retour au parcours</a>
+         </article>
+
+         <aside class="article-aside">
+            <div class="aside-card">
+               <p class="aside-title">Dans cet article</p>
+               <nav class="toc" aria-label="Sommaire">
+                  <a href="#s1">1. Présentation</a>
+                  <a href="#s2">2. Le problème de l'édition de liens</a>
+                  <a href="#s3">3. Les notions à connaître</a>
+                  <a href="#s4">4. Un système sans MMU</a>
+                  <a href="#s5">5. Vue d'ensemble du mécanisme</a>
+                  <a href="#s5-1" class="is-sub">Préparation du firmware</a>
+                  <a href="#s5-2" class="is-sub">Chargement d'une application</a>
+                  <a href="#s6">6. Conclusion</a>
+               </nav>
+            </div>
+         </aside>
+
+      </div>
+
+   </main>
+
+   <footer class="site-footer">
+      <div class="wrap">
+         <p>La Fabrique du MCU · Copyright © 2024-2026</p>
+         <nav class="footer-nav" aria-label="Pied de page">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <a href="../loader/index.html">Loaders</a>
+            <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="../contact/contact.html">Contact</a>
+         </nav>
+      </div>
+   </footer>
+</body>
+
+</html>

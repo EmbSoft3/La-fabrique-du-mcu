@@ -6,9 +6,9 @@
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <meta name="description"
       content="Guide du chargement dynamique : format ELF32, table des symboles du noyau, relocalisation, résolution des symboles et bibliothèques partagées sur STM32F7 (Cortex-M7).">
-   <title>Le chargement dynamique d'applications | La Fabrique du MCU</title>
+   <title>Le chargement dynamique de code | La Fabrique du MCU</title>
    <link rel="icon" type="image/png" href="../../favicon.png">
-   <link rel="canonical" href="https://lafabriquedumcu.com/articles/code-externe/index.html">
+   <link rel="canonical" href="https://lafabriquedumcu.com/articles/loader/index.html">
    <link href="../../assets/css/fonts.css" rel="stylesheet">
    <link href="../../assets/css/home.css" rel="stylesheet">
    <link href="../../assets/css/parcours.css" rel="stylesheet">
@@ -31,7 +31,7 @@
             <a href="../mcu/index.html">Microcontrôleurs</a>
             <a href="../rtos/index.html">Noyau Mk</a>
             <!--a href="../electrique/index.html">Électronique</a-->
-            <a href="../loader/index.html" aria-current="page">Loader</a>
+            <a href="../loader/index.html" aria-current="page">Loaders</a>
             <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href="../contact/contact.html">Contact</a>
             <a class="search-link" href="../rtos/api.html" aria-label="Rechercher dans la documentation">
@@ -51,8 +51,10 @@
          <nav class="crumb" aria-label="Fil d'Ariane"><a href="../../index.html">Accueil</a> › <span
                aria-current="page">Le chargement dynamique de code</span></nav>
          <h1 id="titre-page">Le chargement dynamique de code</h1>
-         <p class="page-lead">Un dynamic loader et un programme permettant de charger et d'exécuter des applications ELF depuis un média externe.
-            Cette page contient l'ensemble des clés permettant de comprendre le fonctionnement complet de ce petit logiciel, du format ELF32, en passant par la table
+         <p class="page-lead">Un dynamic loader est un programme permettant de charger et d'exécuter des applications
+            depuis un média externe.
+            Cette page contient l'ensemble des clés permettant de comprendre le fonctionnement complet de ce petit
+            logiciel, du format ELF32, en passant par la table
             des symboles, les relocalisations et la résolution dynamique de symboles.</p>
          <div class="actions">
             <a class="button button-primary" href="https://github.com/EmbSoft3/Mk" target="_blank"
@@ -61,9 +63,9 @@
                rel="noopener noreferrer">Découvrir Sym2srec</a>
          </div>
          <div class="progress">
-            <div class="progress-head"><span>Difficulté du parcours</span><strong>Avancée</strong></div>
-            <div class="progress-bar" role="progressbar" aria-label="Articles publiés" aria-valuemin="0"
-               aria-valuemax="12" aria-valuenow="0"><span style="width: 70%"></span></div>
+            <div class="progress-head"><span>Difficulté du parcours</span><strong>Avancé</strong></div>
+            <div class="progress-bar" role="progressbar" aria-label="Difficulté du parcours" aria-valuemin="0"
+               aria-valuemax="100" aria-valuenow="70"><span style="width: 70%"></span></div>
          </div>
       </section>
 
@@ -83,15 +85,28 @@
                      </svg></span>
                </summary>
                <ul class="rows">
-                  <li><a class="row" href="../progress/progress.html"><span class="row-num">1</span><span
-                           class="row-body"><span class="row-title">Principes du chargement dynamique</span><span class="row-desc">Cet article présente les notions de symbole, de résolution et de relocalisation. Il explique pourquoi un système sans MMU doit pouvoir charger une application à une adresse quelconque et donne une vue d'ensemble du mécanisme mis en œuvre par Mk.</span></span><span
-                           class="pill pill-soon">À venir</span></a></li>
+                  <li><a class="row" href="../loader/principe.html"><span class="row-num">1</span><span
+                           class="row-body"><span class="row-title">Principes du chargement dynamique</span><span
+                              class="row-desc">Cet article présente les notions de symbole, de résolution et de
+                              relocalisation. Il explique pourquoi un système sans MMU doit pouvoir charger une
+                              application à une adresse quelconque et donne une vue d'ensemble du mécanisme mis en œuvre
+                              par Mk.</span></span><svg class="arrow" width="18" height="18" viewBox="0 0 24 24"
+                           fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
                   <li><a class="row" href="../progress/progress.html"><span class="row-num">2</span><span
-                           class="row-body"><span class="row-title">Le format ELF32 vu par le loader</span><span class="row-desc">Cet article détaille les structures du format ELF32 exploitées par le chargeur : en-tête de fichier, table des segments (PT_LOAD, PT_DYNAMIC), table dynamique et différences entre les fichiers ET_EXEC et ET_DYN.</span></span><span
+                           class="row-body"><span class="row-title">Le format ELF32 vu par le loader</span><span
+                              class="row-desc">Cet article détaille les structures du format ELF32 exploitées par le
+                              chargeur : en-tête de fichier, table des segments (PT_LOAD, PT_DYNAMIC), table dynamique
+                              et différences entre les fichiers ET_EXEC et ET_DYN.</span></span><span
                            class="pill pill-soon">À venir</span></a></li>
                   <li><a class="row" href="../progress/progress.html"><span class="row-num">3</span><span
-                           class="row-body"><span class="row-title">Compiler une application chargeable</span><span class="row-desc">Cet article explique comment compiler et lier une application externe pour qu'elle puisse être chargée à n'importe quelle adresse : code indépendant de la position, table GOT, déclaration des fonctions du noyau avec extern et génération d'un fichier ELF de type ET_DYN.</span></span><span
-                           class="pill pill-soon">À venir</span></a></li>
+                           class="row-body"><span class="row-title">Compiler une application chargeable</span><span
+                              class="row-desc">Cet article explique comment compiler et lier une application externe
+                              pour qu'elle puisse être chargée à n'importe quelle adresse : code indépendant de la
+                              position, table GOT, déclaration des fonctions du noyau avec extern et génération d'un
+                              fichier ELF de type ET_DYN.</span></span><span class="pill pill-soon">À venir</span></a>
+                  </li>
                </ul>
             </details>
 
@@ -107,11 +122,17 @@
                </summary>
                <ul class="rows">
                   <li><a class="row" href="../progress/progress.html"><span class="row-num">4</span><span
-                           class="row-body"><span class="row-title">Exporter les symboles du noyau avec Sym2srec</span><span class="row-desc">Cet article présente la chaîne de génération du fichier Mk.srec : édition de liens, suppression des symboles de débogage, organisation du fichier S-Record et en-tête de la zone des symboles. Il précise la différence entre le fichier à flasher (.srec) et le fichier de débogage (.elf).</span></span><span
+                           class="row-body"><span class="row-title">Exporter les symboles du noyau avec
+                              Sym2srec</span><span class="row-desc">Cet article présente la chaîne de génération du
+                              fichier Mk.srec : édition de liens, suppression des symboles de débogage, organisation du
+                              fichier S-Record et en-tête de la zone des symboles. Il précise la différence entre le
+                              fichier à flasher (.srec) et le fichier de débogage (.elf).</span></span><span
                            class="pill pill-soon">À venir</span></a></li>
                   <li><a class="row" href="../progress/progress.html"><span class="row-num">5</span><span
-                           class="row-body"><span class="row-title">Rechercher un symbole : table de hachage GNU et filtre de Bloom</span><span class="row-desc">Cet article décrit le protocole de résolution d'un symbole du noyau : calcul du hash GNU, test du filtre de Bloom, parcours des buckets et comparaison des noms.</span></span><span
-                           class="pill pill-soon">À venir</span></a></li>
+                           class="row-body"><span class="row-title">Rechercher un symbole : table de hachage GNU et
+                              filtre de Bloom</span><span class="row-desc">Cet article décrit le protocole de résolution
+                              d'un symbole du noyau : calcul du hash GNU, test du filtre de Bloom, parcours des buckets
+                              et comparaison des noms.</span></span><span class="pill pill-soon">À venir</span></a></li>
                </ul>
             </details>
 
@@ -127,13 +148,22 @@
                </summary>
                <ul class="rows">
                   <li><a class="row" href="../progress/progress.html"><span class="row-num">6</span><span
-                           class="row-body"><span class="row-title">Ouvrir et valider un fichier ELF</span><span class="row-desc">Cet article détaille l'ouverture du fichier depuis le système de fichiers, la lecture de l'en-tête et les contrôles de validité effectués avant le chargement (classe 32 bits, ordre des octets, architecture ARM, taille des structures).</span></span><span
-                           class="pill pill-soon">À venir</span></a></li>
+                           class="row-body"><span class="row-title">Ouvrir et valider un fichier ELF</span><span
+                              class="row-desc">Cet article détaille l'ouverture du fichier depuis le système de
+                              fichiers, la lecture de l'en-tête et les contrôles de validité effectués avant le
+                              chargement (classe 32 bits, ordre des octets, architecture ARM, taille des
+                              structures).</span></span><span class="pill pill-soon">À venir</span></a></li>
                   <li><a class="row" href="../progress/progress.html"><span class="row-num">7</span><span
-                           class="row-body"><span class="row-title">Copier les segments en mémoire RAM</span><span class="row-desc">Cet article explique le parcours de la table des segments, le chargement des segments PT_LOAD et PT_DYNAMIC dans la page mémoire allouée, la mise à zéro de la section .bss et le calcul de l'adresse de démarrage de l'application.</span></span><span
+                           class="row-body"><span class="row-title">Copier les segments en mémoire RAM</span><span
+                              class="row-desc">Cet article explique le parcours de la table des segments, le chargement
+                              des segments PT_LOAD et PT_DYNAMIC dans la page mémoire allouée, la mise à zéro de la
+                              section .bss et le calcul de l'adresse de démarrage de l'application.</span></span><span
                            class="pill pill-soon">À venir</span></a></li>
                   <li><a class="row" href="../progress/progress.html"><span class="row-num">8</span><span
-                           class="row-body"><span class="row-title">Relocaliser une application</span><span class="row-desc">Cet article présente l'analyse de la table dynamique, les tables de relocalisation REL et RELA, le traitement des relocalisations R_ARM_RELATIVE, R_ARM_ABS32 et R_ARM_GLOB_DAT ainsi que les types non supportés par le système.</span></span><span
+                           class="row-body"><span class="row-title">Relocaliser une application</span><span
+                              class="row-desc">Cet article présente l'analyse de la table dynamique, les tables de
+                              relocalisation REL et RELA, le traitement des relocalisations R_ARM_RELATIVE, R_ARM_ABS32
+                              et R_ARM_GLOB_DAT ainsi que les types non supportés par le système.</span></span><span
                            class="pill pill-soon">À venir</span></a></li>
                </ul>
             </details>
@@ -150,14 +180,20 @@
                </summary>
                <ul class="rows">
                   <li><a class="row" href="../progress/progress.html"><span class="row-num">9</span><span
-                           class="row-body"><span class="row-title">Résoudre les symboles externes</span><span class="row-desc">Cet article détaille la stratégie de résolution d'un symbole non défini : recherche dans les bibliothèques externes, puis dans la table des symboles du noyau, et la différence entre la table de hachage ELF classique et la table de hachage GNU.</span></span><span
-                           class="pill pill-soon">À venir</span></a></li>
+                           class="row-body"><span class="row-title">Résoudre les symboles externes</span><span
+                              class="row-desc">Cet article détaille la stratégie de résolution d'un symbole non défini :
+                              recherche dans les bibliothèques externes, puis dans la table des symboles du noyau, et la
+                              différence entre la table de hachage ELF classique et la table de hachage
+                              GNU.</span></span><span class="pill pill-soon">À venir</span></a></li>
                   <li><a class="row" href="../progress/progress.html"><span class="row-num">10</span><span
-                           class="row-body"><span class="row-title">Gérer les bibliothèques partagées</span><span class="row-desc">Cet article présente la gestion des dépendances (DT_NEEDED) : chargement récursif, recherche dans le répertoire de l'application puis dans le répertoire système, liste des bibliothèques chargées, pool d'allocation et libération des ressources.</span></span><span
-                           class="pill pill-soon">À venir</span></a></li>
+                           class="row-body"><span class="row-title">Gérer les bibliothèques partagées</span><span
+                              class="row-desc">Cet article présente la gestion des dépendances (DT_NEEDED) : chargement
+                              récursif, recherche dans le répertoire de l'application puis dans le répertoire système,
+                              liste des bibliothèques chargées, pool d'allocation et libération des
+                              ressources.</span></span><span class="pill pill-soon">À venir</span></a></li>
                </ul>
             </details>
-
+            <!--
             <details class="group" open>
                <summary>
                   <span class="group-head"><span class="card-kicker">Mettre en œuvre</span>
@@ -170,20 +206,26 @@
                </summary>
                <ul class="rows">
                   <li><a class="row" href="../progress/progress.html"><span class="row-num">11</span><span
-                           class="row-body"><span class="row-title">Charger et exécuter une application depuis le système de fichiers</span><span class="row-desc">Cet article montre comment initialiser le loader, charger une application externe, récupérer son adresse de démarrage et libérer les ressources allouées lorsqu'elle se termine.</span></span><span
-                           class="pill pill-soon">À venir</span></a></li>
+                           class="row-body"><span class="row-title">Charger et exécuter une application depuis le
+                              système de fichiers</span><span class="row-desc">Cet article montre comment initialiser le
+                              loader, charger une application externe, récupérer son adresse de démarrage et libérer les
+                              ressources allouées lorsqu'elle se termine.</span></span><span class="pill pill-soon">À
+                           venir</span></a></li>
                   <li><a class="row" href="../progress/progress.html"><span class="row-num">12</span><span
-                           class="row-body"><span class="row-title">Diagnostiquer les erreurs de chargement</span><span class="row-desc">Cet article recense les codes d'erreur retournés par le loader (symbole non résolu, fichier corrompu, format non supporté, bibliothèque introuvable), leurs causes les plus courantes et les méthodes de débogage associées.</span></span><span
+                           class="row-body"><span class="row-title">Diagnostiquer les erreurs de chargement</span><span
+                              class="row-desc">Cet article recense les codes d'erreur retournés par le loader (symbole
+                              non résolu, fichier corrompu, format non supporté, bibliothèque introuvable), leurs causes
+                              les plus courantes et les méthodes de débogage associées.</span></span><span
                            class="pill pill-soon">À venir</span></a></li>
                </ul>
             </details>
-
+         -->
             <details class="group" open>
                <summary>
                   <span class="group-head"><span class="card-kicker">Ressources</span>
-                     <h3 id="titre-refs">Documents de référence</h3>
+                     <h3 id="titre-refs">Liens utiles</h3>
                   </span>
-                  <span class="group-count">6 documents<svg class="chevron" width="20" height="20" viewBox="0 0 24 24"
+                  <span class="group-count">7 documents<svg class="chevron" width="20" height="20" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M6 15l6-6 6 6" />
                      </svg></span>
@@ -197,7 +239,8 @@
                            <path d="M7 17L17 7M8 7h9v9" />
                         </svg></a></li>
                   <li><a class="row" href="https://flapenguin.me/elf-dt-gnu-hash" target="_blank"
-                        rel="noopener noreferrer nofollow"><span class="row-body"><span class="row-title">ELF DT_GNU_HASH
+                        rel="noopener noreferrer nofollow"><span class="row-body"><span class="row-title">ELF
+                              DT_GNU_HASH
                               format</span><span class="row-desc">Structure de la table de hachage des symboles
                               DT_GNU_HASH.</span></span><svg class="arrow" width="18" height="18" viewBox="0 0 24 24"
                            fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -219,19 +262,33 @@
                            stroke-width="2" aria-hidden="true">
                            <path d="M7 17L17 7M8 7h9v9" />
                         </svg></a></li>
-                  <li><a class="row" href="https://devcodef1.com/news/1166548/compile-time-symbol-resolution"
-                        target="_blank" rel="noopener noreferrer nofollow"><span class="row-body"><span
-                              class="row-title">Compile-time symbol resolution</span><span class="row-desc">Article sur
-                              la résolution des symboles à la compilation.</span></span><svg class="arrow" width="18"
-                           height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                           aria-hidden="true">
-                           <path d="M7 17L17 7M8 7h9v9" />
-                        </svg></a></li>
                   <li><a class="row" href="https://refspecs.linuxbase.org/elf/elf.pdf" target="_blank"
                         rel="noopener noreferrer nofollow"><span class="row-body"><span class="row-title">ELF
                               Specification (32-bit)</span><span class="row-desc">Spécification du format ELF 32 bits
                               (PDF).</span></span><svg class="arrow" width="18" height="18" viewBox="0 0 24 24"
                            fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M7 17L17 7M8 7h9v9" />
+                        </svg></a></li>
+                  <li><a class="row"
+                        href="https://eli.thegreenplace.net/2011/11/03/position-independent-code-pic-in-shared-libraries/"
+                        target="_blank" rel="noopener noreferrer nofollow"><span class="row-body"><span
+                              class="row-title">Position
+                              Independent Code (PIC) in shared libraries</span><span class="row-desc">Article de
+                              référence d'Eli
+                              Bendersky sur le fonctionnement de la table GOT et des relocalisations dans les
+                              bibliothèques
+                              partagées.</span></span><svg class="arrow" width="18" height="18" viewBox="0 0 24 24"
+                           fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M7 17L17 7M8 7h9v9" />
+                        </svg></a></li>
+                  <li><a class="row" href="https://sourceware.org/binutils/docs/ld/Options.html" target="_blank"
+                        rel="noopener noreferrer nofollow"><span class="row-body"><span class="row-title">GNU ld —
+                              Options (-fpic,
+                              -fPIC)</span><span class="row-desc">Documentation officielle de l'éditeur de liens GNU sur
+                              la
+                              génération de code indépendant de la position et la table GOT.</span></span><svg
+                           class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                           stroke-width="2" aria-hidden="true">
                            <path d="M7 17L17 7M8 7h9v9" />
                         </svg></a></li>
                </ul>
@@ -249,7 +306,7 @@
             <a href="../mcu/index.html">Microcontrôleurs</a>
             <a href="../rtos/index.html">Noyau Mk</a>
             <!--a href="../electrique/index.html">Électronique</a-->
-            <a href="../code-externe/index.html">Loader</a>
+            <a href="../loader/index.html">Loaders</a>
             <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href="../contact/contact.html">Contact</a>
          </nav>
