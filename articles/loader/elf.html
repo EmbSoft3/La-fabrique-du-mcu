@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <meta name="description"
+      content="Le format ELF32 vu par le loader de Mk : en-tête, table des segments, table dynamique, symboles et relocalisations, illustrés avec l'application BlinkLed.">
+   <title>Le format ELF32 | La Fabrique du MCU</title>
+   <link rel="icon" type="image/png" href="../../favicon.png">
+   <link rel="preload" href="../../assets/fonts/NotoColorEmoji-Regular.woff2" as="font" type="font/woff2" crossorigin>
+   <link rel="canonical" href="https://lafabriquedumcu.com/articles/loader/elf.html">
+   <link href="../../assets/css/fonts.css" rel="stylesheet">
+   <link href="../../assets/css/home.css" rel="stylesheet">
+   <link href="../../assets/css/parcours.css" rel="stylesheet">
+   <link href="../../assets/css/article.css" rel="stylesheet">
+</head>
+
+<body>
+   <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+   <header class="site-header">
+      <div class="wrap">
+         <a class="logo" href="../../index.html">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+               aria-hidden="true">
+               <rect x="6" y="6" width="12" height="12" rx="1" />
+               <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+            </svg>
+            La Fabrique du MCU
+         </a>
+         <nav class="site-nav" aria-label="Navigation principale">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <a href="../loader/index.html" aria-current="true">Loaders</a>
+            <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="../contact/contact.html">Contact</a>
+            <a class="search-link" href="../rtos/api.html" aria-label="Rechercher dans la documentation">
+               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+                  aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-4-4" />
+               </svg>
+            </a>
+         </nav>
+      </div>
+   </header>
+
+   <main id="contenu">
+
+      <section class="wrap article-head" aria-labelledby="titre-article">
+         <nav class="crumb" aria-label="Fil d'Ariane"><a href="../../index.html">Accueil</a> › <a href="./index.html">Le
+               chargement dynamique de code</a> › <span aria-current="page">Le format ELF32</span></nav>
+         <h1 id="titre-article">Le format ELF32</h1>
+      </section>
+
+      <div class="wrap article-layout">
+
+         <article class="article-body">
+
+            <p>
+               Lorsqu'une application est compilée pour être chargée dynamiquement par le loader de <span
+                  class="bold-strong">Mk</span>,
+               elle prend la forme
+               d'un fichier
+               <strong>ELF</strong>. Afin de copier les bonnes données en mémoire et rattacher les symboles manquants,
+               il est nécessaire de comprendre ce format. Cet article le décrit ainsi que la manière dont le
+               loader l'exploite.
+            </p>
+
+
+
+            <h2 id="s1">1. Présentation</h2>
+
+            <p>
+               <strong>ELF</strong> (Executable and Linkable Format) est le format de fichier produit par la chaîne de
+               compilation <span class="bold-strong">GNU</span>. Il décrit les fichiers objets, les exécutables et les
+               bibliothèques partagées. Le
+               loader de <strong>Mk</strong> supporte la variante <strong>ELF32</strong>, destinée aux architectures 32
+               bits.
+            </p>
+            <p>
+               Un fichier ELF possède deux vues. Chacune peut être exploitée par un acteur différent :
+            </p>
+            <ul>
+               <li><span class="gray">✔</span> La <strong>vue de liaison</strong> est utilisée par l'éditeur de liens.
+                  Elle s'appuie sur la table des <strong>sections</strong> (<span class="bold-strong">.text</span>,
+                  <span class="bold-strong">.data</span>, <span class="bold-strong">.bss</span> ...).
+               </li>
+               <li><span class="gray">✔</span> La <strong>vue d'exécution</strong> est utilisée par un loader. Elle
+                  s'appuie sur la table des <strong>segments</strong> (program headers).</li>
+            </ul>
+            <p>
+               Le loader de <strong>Mk</strong> exploite uniquement la vue d'exécution. Il ne lit pas la table des
+               sections car les
+               segments sont suffisants pour déterminer quelles données copier en mémoire et comment trouver les tables
+               nécessaires à la relocalisation.
+            </p>
+            <div class="comment">
+               <p class="comment-logo">💬</p>
+               <p>Un <strong>segment</strong> est un bloc de données que le loader copie en mémoire. Il regroupe
+                  généralement plusieurs sections de mêmes droits d'accès, comme le code et les constantes, ou les
+                  données initialisées et non initialisées.</p>
+            </div>
+            <br>
+
+            <h2 id="s2">2. Structure d'un fichier ELF32</h2>
+
+            <p>
+               Un fichier ELF contient un en-tête de taille fixe, une table des segments (<strong>Program Header
+                  Table</strong>), une table des sections (<strong>Section Header Table</strong>) et les
+               données référencées par les
+               deux tables précédentes.
+            </p>
+            <p>
+               La figure ci-dessous montre la structure d'un fichier ELF :
+            </p>
+
+            <figure>
+               <a href="../../images/loader/ELF_Executable_and_Linkable_Format_diagram_by_Ange_Albertini.png"><img
+                     src="../../images/loader/ELF_Executable_and_Linkable_Format_diagram_by_Ange_Albertini.png"
+                     alt="Structure d'un fichier ELF, schéma d'Ange Albertini"
+                     style="max-width: 100%; height: auto;"></a>
+               <figcaption>
+                  <span class="underline">Figure 1</span> : <a
+                     href="https://commons.wikimedia.org/wiki/File:ELF_Executable_and_Linkable_Format_diagram_by_Ange_Albertini.png">
+                     ELF
+                     Executable and Linkable Format diagram</a>
+                  par Ange Albertini, sous licence
+                  <a href="https://creativecommons.org/licenses/by/1.0/">CC BY 1.0</a>,
+                  via Wikimedia Commons
+               </figcaption>
+            </figure>
+
+            <p>En fonction du fichier, les deux tables peuvent être vides ou contenir une ou
+               plusieurs
+               entrées. </p>
+
+            <h2 id="s3">3. L'en-tête du fichier</h2>
+
+            <p>
+               L'en-tête occupe les 52 premiers octets du fichier. Le tableau ci-dessous décrit les champs
+               exploités par le loader :
+            </p>
+            <div class="table-scroll-container">
+               <table>
+                  <colgroup>
+                     <col style="width: 30%">
+                     <col style="width: 70%">
+                  </colgroup>
+                  <thead>
+                     <tr>
+                        <th>Champ</th>
+                        <th>Rôle</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td><span class="gray">eIdentMagicNumber</span></td>
+                        <td>Nombre magique <span class="bold-strong">0x7F 'E' 'L' 'F'</span> identifiant un fichier ELF.
+                        </td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">eIdentClass</span></td>
+                        <td>Classe du fichier. La valeur 1 désigne un fichier 32 bits.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">eIdentData</span></td>
+                        <td>Ordre des octets. La valeur 1 désigne le format little endian.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">eIdentVersion<wbr>eVersion</span></td>
+                        <td>Version du format ELF. Elle doit valoir 1.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">eIdentOSABI</span></td>
+                        <td>Interface binaire du système (<span class="bold-strong">System V</span>).</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">eType</span></td>
+                        <td>Type du fichier. Le loader accepte <span class="bold-strong">ET_EXEC</span> (2) et <span
+                              class="bold-strong">ET_DYN</span> (3).</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">eMachine</span></td>
+                        <td>Architecture cible. Le loader n'accepte que l'architecture ARM.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">eEntry</span></td>
+                        <td>Adresse de démarrage du programme, relative au début du programme chargé.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">ePhoff<br>ePhentSize<br>ePhnum</span></td>
+                        <td>Position, taille d'une entrée (32 octets) et nombre d'entrées de la table des segments.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">eShentSize</span></td>
+                        <td>Taille d'une entrée de la table des sections (40 octets). Seule cette valeur est contrôlée.
+                        </td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">eEhSize</span></td>
+                        <td>Taille de l'en-tête (52 octets).</td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+            <br>
+
+            <p>
+               L'ensemble des attributs ci-dessus est récupéré en lisant l'en-tête du fichier ELF. Le loader copie
+               celui-ci dans une structure <span class="bold-strong">T_mkELF32FileHeader</span> dont les champs
+               reprennent le format ELF32 dans leur ordre d'apparition dans le fichier. La déclaration de cette
+               structure est la suivante :
+            </p>
+            <pre class="code">
+<span class="keyword">typedef</span> <span class="keyword">struct</span> <span class="type">T_mkELF32FileHeader</span> <span class="type">T_mkELF32FileHeader</span>;
+<span class="keyword">struct</span> <span class="type">T_mkELF32FileHeader</span>
+{
+   <span class="type">uint32_t</span>  eIdentMagicNumber;           <span class="multi-line-comment">/*!&lt; Magic Number :  0x7F, 0x45, 0x4C, 0x46. */</span>
+   <span class="type">uint8_t</span>   eIdentClass;                 <span class="multi-line-comment">/*!&lt; Format du fichier : 32bits &lt;1&gt; ou 64 bits &lt;2&gt;. */</span>
+   <span class="type">uint8_t</span>   eIdentData;                  <span class="multi-line-comment">/*!&lt; Endianness : little &lt;1&gt;, big &lt;2&gt;. */</span>
+   <span class="type">uint8_t</span>   eIdentVersion;               <span class="multi-line-comment">/*!&lt; Version. */</span>
+   <span class="type">uint8_t</span>   eIdentOSABI;                 <span class="multi-line-comment">/*!&lt; OS Cible. */</span>
+   <span class="type">uint8_t</span>   eIdentABIVersion;            <span class="multi-line-comment">/*!&lt; Version de l'ABI. */</span>
+   <span class="type">uint8_t</span>   eIdentPadding [<span class="number">7</span>];           <span class="multi-line-comment">/*!&lt; Padding. */</span>
+   <span class="type">uint16_t</span>  eType;                       <span class="multi-line-comment">/*!&lt; Type : No_File_Type &lt;0&gt;, Relocatable_File &lt;1&gt;, Execution_File &lt;2&gt;, Shared_Object_File &lt;3&gt;, Core_File &lt;4&gt;, Processor-specific &lt;0xFF00 ou 0xFFFF&gt;. */</span>
+   <span class="type">uint16_t</span>  eMachine;                    <span class="multi-line-comment">/*!&lt; Instruction Set : ARM &lt;0x28&gt;. */</span>
+   <span class="type">uint32_t</span>  eVersion;                    <span class="multi-line-comment">/*!&lt; Version : Invalide &lt;0&gt;, Valide &lt;1&gt;. */</span>
+   <span class="type">uint32_t</span>* eEntry;                      <span class="multi-line-comment">/*!&lt; Adresse de démarrage du programme. */</span>
+   <span class="type">uint32_t</span>  ePhoff;                      <span class="multi-line-comment">/*!&lt; Offset de la 'Program header table'. */</span>
+   <span class="type">uint32_t</span>  eShoff;                      <span class="multi-line-comment">/*!&lt; Offset de la 'Section header table'. */</span>
+   <span class="type">uint32_t</span>  eFlags;                      <span class="multi-line-comment">/*!&lt; Flags : fonction de l'architecture. */</span>
+   <span class="type">uint16_t</span>  eEhSize;                     <span class="multi-line-comment">/*!&lt; Taille de cette en-tête (52 bytes for 32bits). */</span>
+   <span class="type">uint16_t</span>  ePhentSize;                  <span class="multi-line-comment">/*!&lt; Taille d'une entrée de la 'Program header table'. */</span>
+   <span class="type">uint16_t</span>  ePhnum;                      <span class="multi-line-comment">/*!&lt; Nombre d'entrées dans la 'Program header table'. */</span>
+   <span class="type">uint16_t</span>  eShentSize;                  <span class="multi-line-comment">/*!&lt; Taille d'une entrée de la 'Section header table'. */</span>
+   <span class="type">uint16_t</span>  eShnum;                      <span class="multi-line-comment">/*!&lt; Nombre d'entrées dans la 'Section header table'. */</span>
+   <span class="type">uint16_t</span>  eShStrndx;                   <span class="multi-line-comment">/*!&lt; Index de l'entrée de la 'Section header table' qui contient le nom des sections. */</span>
+};
+</pre>
+            <br>
+            <p>
+               L'extrait de code ci-dessous présente la fonction <span
+                  class="bold-strong">mk_loader_elf_readFileHeader</span>, qui permet de lire et valider l'en-tête d'un
+               fichier :
+            </p>
+            <pre class="code">
+<span class="keyword">static</span> <span class="type">T_mkCode</span> <span class="function">mk_loader_elf_readFileHeader</span> ( 
+   <span class="type">T_mkFile</span>* p_file, <span class="multi-line-comment">/* Instance d'un fichier ELF ouvert */</span>
+   <span class="type">T_mkELF32FileHeader</span>* p_elf32FileHeader ) <span class="multi-line-comment">/* Structure de sortie */</span>
+{
+   <span class="type">T_mkCode</span> l_result = <span class="define">K_MK_OK</span>;
+   <span class="type">uint32_t</span> l_numberOfBytesRead = <span class="number">0</span>;
+   
+   <span class="multi-line-comment">/* Lecture de l'en-tête du fichier */</span>
+   l_result = <span class="function">mk_file_read</span> ( p_file, p_elf32FileHeader, 
+      <span class="define">K_MK_LOADER_ELF32_FILEHEADER_SIZE</span>, &amp;l_numberOfBytesRead, <span class="define">K_MK_NULL</span> );
+
+   <span class="multi-line-comment">/* Gestion des erreurs de lecture ... */</span>
+   <span class="keyword">if</span> ( ( l_result == <span class="define">K_MK_OK</span> ) &amp;&amp; 
+      ( l_numberOfBytesRead != <span class="define">K_MK_LOADER_ELF32_FILEHEADER_SIZE</span> ) )
+   {
+      l_result = <span class="define">K_MK_ERROR_UNEXPECTED</span>;
+   }
+
+   <span class="multi-line-comment">/* Contrôle des paramètres et vérification de la validité de l'en-tête */</span>
+   <span class="keyword">if</span> ( ( l_result == <span class="define">K_MK_OK</span> ) &amp;&amp; (
+      ( ( p_elf32FileHeader-&gt;<span class="field">eType</span> != <span class="define">K_MK_LOADER_ELF32_ET_EXEC</span> ) &amp;&amp; ( p_elf32FileHeader-&gt;<span class="field">eType</span> != <span class="define">K_MK_LOADER_ELF32_ET_DYN</span> ) ) ||
+        ( p_elf32FileHeader-&gt;<span class="field">eIdentMagicNumber</span> != <span class="define">K_MK_LOADER_ELF32_MAGICNUMBER</span> ) || ( p_elf32FileHeader-&gt;<span class="field">eIdentClass</span> != <span class="define">K_MK_LOADER_ELF32_32BITS</span> ) ||
+        ( p_elf32FileHeader-&gt;<span class="field">eIdentData</span> != <span class="define">K_MK_LOADER_ELF32_LITTLE_ENDIAN</span> ) || ( p_elf32FileHeader-&gt;<span class="field">eIdentVersion</span> != <span class="number">1</span> ) || ( p_elf32FileHeader-&gt;<span class="field">eVersion</span> != <span class="number">1</span> ) ||
+        ( p_elf32FileHeader-&gt;<span class="field">eIdentOSABI</span> != <span class="define">K_MK_LOADER_ELF32_SYSTEM_V</span> ) || ( p_elf32FileHeader-&gt;<span class="field">eMachine</span> != <span class="define">K_MK_LOADER_ELF32_AARCH32</span> ) ||
+        ( p_elf32FileHeader-&gt;<span class="field">eEhSize</span> != <span class="define">K_MK_LOADER_ELF32_FILEHEADER_SIZE</span> ) || ( p_elf32FileHeader-&gt;<span class="field">ePhentSize</span> != <span class="define">K_MK_LOADER_ELF32_PROGRAMHEADER_ENTRY_SIZE</span> ) ||
+        ( p_elf32FileHeader-&gt;<span class="field">eShentSize</span> != <span class="define">K_MK_LOADER_ELF32_SECTIONHEADER_ENTRY_SIZE</span> )
+        ) )
+   {
+      l_result = <span class="define">K_MK_ERROR_NOT_SUPPORTED</span>;
+   }
+
+   <span class="keyword">return</span> ( l_result );
+}
+</pre>
+            <br>
+            <p>
+               La fonction lit l'en-tête avec <span class="bold-strong">mk_file_read</span>. Si le nombre d'octets lus
+               est différent de 52, elle retourne l'erreur <span
+                  class="bold-strong">K_<wbr>MK_<wbr>ERROR_<wbr>UNEXPECTED</span>. Elle
+               vérifie ensuite les champs d'identification, le type, l'architecture et les tailles des structures. Si
+               l'un d'eux est incorrect, le fichier est
+               refusé. Le
+               but de ces contrôles
+               est d'éviter de copier en mémoire un fichier que le système ne saurait pas exécuter.
+            </p>
+
+            <h2 id="s4">4. La table des segments</h2>
+
+            <p>
+               Chaque entrée de la table des segments occupe 32 octets. Le loader utilise les champs
+               suivants pour savoir quelles données copier et où les placer :
+            </p>
+            <div class="table-scroll-container">
+               <table>
+                  <colgroup>
+                     <col style="width: 30%">
+                     <col style="width: 70%">
+                  </colgroup>
+                  <thead>
+                     <tr>
+                        <th>Champ</th>
+                        <th>Rôle</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td><span class="gray">pType</span></td>
+                        <td>Type du segment.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">pOffset</span></td>
+                        <td>Position des données dans le fichier.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">pVirtualAddr</span></td>
+                        <td>Adresse du segment, relative au début du programme. Le loader y ajoute <span
+                              class="bold-strong">baseAddr</span>.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">pFileSize</span></td>
+                        <td>Nombre d'octets à lire dans le fichier.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">pMemSize</span></td>
+                        <td>Nombre d'octets occupés en mémoire. Cette valeur est supérieure ou égale à <span
+                              class="bold-strong">pFileSize</span>.</td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+            <br>
+            <p>
+               Les types de segments rencontrés dans un fichier produit pour <strong>Mk</strong> sont décrits ci-dessous
+               :
+            </p>
+            <div class="table-scroll-container">
+               <table>
+                  <colgroup>
+                     <col style="width: 30%">
+                     <col style="width: 70%">
+                  </colgroup>
+                  <thead>
+                     <tr>
+                        <th>Type</th>
+                        <th>Traitement par le loader</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td><span class="gray">PT_LOAD</span></td>
+                        <td>Le segment est chargé en mémoire. Il contient le code, les constantes et les données.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">PT_DYNAMIC</span></td>
+                        <td>Ce segment est chargé en mémoire et mémorisé dans le parseur. Il contient la table
+                           dynamique.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">PT_PHDR<wbr>PT_INTERP</span></td>
+                        <td>Les segments sont ignorés. Ils n'ont pas d'utilité sans système d'exploitation hôte.</td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+            <br>
+
+            <h2 id="s5">5. Le chargement des segments</h2>
+
+            <p>
+               L'extrait de code ci-dessous parcourt la table des
+               segments afin de copier chaque segment de type <span class="bold-strong">PT_LOAD</span> ou <span
+                  class="bold-strong">PT_DYNAMIC</span> :
+            </p>
+            <pre class="code">
+<span class="keyword">for</span> ( l_counter = <span class="number">0</span> ;  ( l_counter &lt; p_elf32Parser-&gt;<span class="field">fileHeader</span>.<span class="field">ePhnum</span> ) ; l_counter++ )
+{
+   <span class="multi-line-comment">/* Lecture de l'entrée */</span>
+   <span class="multi-line-comment">/* ePhoff contient l'offset de la table des segments */</span>
+   <span class="function">mk_file_seek</span> ( p_file, p_elf32Parser-&gt;<span class="field">fileHeader</span>.<span class="field">ePhoff</span> + 
+      ( l_counter * p_elf32Parser-&gt;<span class="field">fileHeader</span>.<span class="field">ePhentSize</span> ), <span class="define">K_MK_NULL</span> );
+   <span class="function">mk_file_read</span> ( p_file, &amp;l_entry, p_elf32Parser-&gt;<span class="field">fileHeader</span>.<span class="field">ePhentSize</span>, &amp;l_bytesRead, <span class="define">K_MK_NULL</span> );
+
+   <span class="multi-line-comment">/* Le loader ne s'occupe que des segments de type PT_LOAD ou PT_DYNAMIC */</span>
+   <span class="keyword">if</span> ( ( l_entry.<span class="field">pType</span> == <span class="define">PT_LOAD</span> ) || ( l_entry.<span class="field">pType</span> == <span class="define">PT_DYNAMIC</span> ) )
+   {
+      <span class="multi-line-comment">/* Un segment ne peut pas occuper moins de mémoire que de fichier */</span>
+      <span class="keyword">if</span> ( l_entry.<span class="field">pFileSize</span> &lt;= l_entry.<span class="field">pMemSize</span> )
+      {
+         <span class="multi-line-comment">/* Le segment doit tenir dans la page mémoire allouée */</span>
+         <span class="keyword">if</span> ( ( ( <span class="type">uint32_t</span> ) l_entry.<span class="field">pVirtualAddr</span> &lt; <span class="define">K_MK_LOADER_MEMORY_PAGE_SIZE</span> ) &amp;&amp;
+              ( ( <span class="type">uint32_t</span> ) l_entry.<span class="field">pVirtualAddr</span> + l_entry.<span class="field">pMemSize</span> &lt;= <span class="define">K_MK_LOADER_MEMORY_PAGE_SIZE</span> ) )
+         {
+            <span class="multi-line-comment">/* Calcul de l'adresse de destination du segment */</span>
+            <span class="multi-line-comment">/* Le champ baseAddr contient l'adresse de la page mémoire allouée */</span>
+            l_destinationAddr = ( <span class="type">uint8_t</span>* ) p_elf32Parser-&gt;<span class="field">baseAddr</span> + 
+               ( <span class="type">uint32_t</span> ) l_entry.<span class="field">pVirtualAddr</span>;
+
+            <span class="multi-line-comment">/* Copie du segment */</span>
+            <span class="multi-line-comment">/* On se place à l'offset du segment puis on effectue une copie à l'adresse de destination */</span>
+            <span class="function">mk_file_seek</span> ( p_file, l_entry.<span class="field">pOffset</span>, <span class="define">K_MK_NULL</span> );
+            <span class="function">mk_file_read</span> ( p_file, l_destinationAddr, l_entry.<span class="field">pFileSize</span>, &amp;l_bytesRead, <span class="define">K_MK_NULL</span> );
+
+            <span class="multi-line-comment">/* Mise à zéro des octets restants */</span>
+            <span class="function">_writeBytes</span> ( l_destinationAddr + l_entry.<span class="field">pFileSize</span>, <span class="number">0</span>, l_entry.<span class="field">pMemSize</span> - l_entry.<span class="field">pFileSize</span> );
+         }
+      }
+      <span class="keyword">else</span>
+      {
+         l_result = <span class="define">K_MK_ERROR_CORRUPTED</span>;
+      }
+   }
+
+   <span class="multi-line-comment">/* On stocke les informations du segment PT_DYNAMIC dans le parser pour un usage ultérieur */</span>
+   <span class="keyword">if</span> ( l_entry.<span class="field">pType</span> == <span class="define">PT_DYNAMIC</span> )
+   {
+      <span class="function">_copy</span> ( &p_elf32Parser-><span class="field">dynEntry</span>, &l_entry, <span class="define">K_MK_LOADER_ELF32_PROGRAMHEADER_ENTRY_SIZE</span> );
+   }
+}
+</pre>
+            <br>
+
+            <p>
+               La figure ci-dessous montre le chargement d'un fichier <span class="bold-strong">ELF</span> contenant
+               deux
+               segments <span class="bold-strong">PT_LOAD</span> et un segment <span
+                  class="bold-strong">PT_DYNAMIC</span> en mémoire :
+            </p>
+
+            <figure>
+               <img src="../../images/loader/loader-elf-layout.svg"
+                  alt="Organisation d'un fichier ELF32 et copie des segments en RAM">
+               <figcaption>
+                  <span class="underline">Figure 2</span> : organisation d'un fichier ELF32 et copie des segments dans
+                  la page mémoire.
+               </figcaption>
+            </figure>
+
+            <p>
+               Chaque segment du programme est copié à son adresse <span class="bold-strong">baseAddr +
+                  pVirtualAddr</span>. Lorsque la section <span class="bold-strong">.bss</span> est placée en fin de
+               segment, aucune copie n'est réalisée
+               car la
+               zone dédiée
+               est remise directement à zéro par le loader, la
+               différence entre <span class="bold-strong">pMemSize</span> et <span class="bold-strong">pFileSize</span>
+               correspondant aux
+               données non initialisées. </p>
+            <br>
+            <p>Le segment
+               <span class="bold-strong">PT_DYNAMIC</span> est un segment particulier car il contient la table
+               dynamique.
+               Celle-ci est copiée avec le <span class="bold-strong">PT_LOAD</span> qui la contient et l'entrée de son
+               segment est
+               copiée dans la donnée <span class="bold-strong">dynEntry</span> du parser pour réaliser les éventuelles
+               relocalisations.
+            </p>
+
+            <h2 id="s6">6. Les fichiers ET_EXEC et ET_DYN</h2>
+
+            <p>
+               Après la copie des segments, le loader consulte le champ <span class="bold-strong">eType</span> présent
+               dans l'en-tête du fichier pour déterminer la suite du traitement :
+            </p>
+            <ul>
+               <li><span class="gray">✔</span> Pour un fichier <strong>ET_EXEC</strong>, le travail est terminé et le
+                  fichier peut être exécuté .</li>
+               <li><span class="gray">✔</span> Pour un fichier <strong>ET_DYN</strong>, la table dynamique doit être
+                  analysée
+                  avant d'effectuer les relocalisations.</li>
+            </ul>
+            <p>
+               Une application ou une bibliothèque externe qui référence l'<span class="bold-strong">API</span> du noyau
+               doit donc être de type
+               <strong>ET_DYN</strong> car seul ce type permet de corriger les adresses qu'elle contient.
+            </p>
+
+            <h2 id="s7">7. La table dynamique</h2>
+
+            <p>
+               Le segment <span class="bold-strong">PT_DYNAMIC</span> contient la table dynamique (section <span
+                  class="bold-strong">.dynamic</span>). Cette table indique où se trouvent les informations nécessaires
+               à la relocalisation. Chaque entrée occupe 8 octets. Elle regroupe un identifiant (<span
+                  class="bold-strong">dTag</span>) et une valeur (<span class="bold-strong">dField</span>) qui
+               représente, selon l'identifiant, une adresse (<span class="bold-strong">dAddr</span>) ou une taille
+               (<span class="bold-strong">dVal</span>).
+            </p>
+            <p>
+               La fonction <span class="bold-strong">mk_loader_elf_parseDynamicTable</span> copie les entrées dans un
+               tableau indexé par leur identifiant. Les identifiants supérieurs à <span
+                  class="bold-strong">DT_BIND_NOW</span> (24) sont ignorés. Le tableau ci-dessous décrit les
+               identifiants utilisés par le loader :
+            </p>
+            <div class="table-scroll-container">
+               <table>
+                  <colgroup>
+                     <col style="width: 30%">
+                     <col style="width: 15%">
+                     <col style="width: 55%">
+                  </colgroup>
+                  <thead>
+                     <tr>
+                        <th>Identifiant</th>
+                        <th>Valeur</th>
+                        <th>Contenu</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td><span class="gray">DT_NEEDED</span></td>
+                        <td>1</td>
+                        <td>Nom d'une bibliothèque dont dépend le programme (index dans la table des chaînes).</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">DT_HASH</span></td>
+                        <td>4</td>
+                        <td>Adresse de la table de hachage des symboles.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">DT_STRTAB</span></td>
+                        <td>5</td>
+                        <td>Adresse de la table des chaînes (<span class="bold-strong">.dynstr</span>).</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">DT_SYMTAB</span></td>
+                        <td>6</td>
+                        <td>Adresse de la table des symboles (<span class="bold-strong">.dynsym</span>).</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">DT_RELA<br>DT_RELASZ<br>DT_RELAENT</span></td>
+                        <td>7, 8, 9</td>
+                        <td>Adresse, taille de la table et taille d'une entrée de la table de relocalisation avec
+                           addend.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">DT_SYMENT</span></td>
+                        <td>11</td>
+                        <td>Taille d'une entrée de la table des symboles.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">DT_REL<br>DT_RELSZ<br>DT_RELENT</span></td>
+                        <td>17, 18, 19</td>
+                        <td>Adresse, taille de la table et taille d'une entrée de la table de relocalisation sans
+                           addend.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">DT_BIND_NOW</span></td>
+                        <td>24</td>
+                        <td>Les références doivent être résolues au chargement.</td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+            <br>
+            <p>L'extrait ci-dessous montre comment le loader copie les informations de la table dynamique dans son
+               parser :</p>
+            <pre class="code">
+<span class="multi-line-comment">/* Calcul du nombre d'entrées dans la table dynamique */</span>
+l_entryNumber = p_elf32Parser-&gt;<span class="field">dynEntry</span>.<span class="field">pMemSize</span> / <span class="define">K_MK_LOADER_ELF32_DYNAMICTABLE_ENTRY_SIZE</span>;
+
+<span class="multi-line-comment">/* La table a déjà été copiée en mémoire avec les segments */</span>
+<span class="multi-line-comment">/* On retrouve son adresse avec le segment mémorisé précédemment */</span>
+l_dynEntry = ( <span class="type">T_mkELF32DynamicTableEntry</span>* ) ( ( <span class="type">uint8_t</span>* ) p_elf32Parser-&gt;<span class="field">baseAddr</span> + ( <span class="type">uint32_t</span> ) p_elf32Parser-&gt;<span class="field">dynEntry</span>.<span class="field">pVirtualAddr</span> );
+
+<span class="keyword">for</span> ( l_counter = <span class="number">0</span> ; l_counter &lt; l_entryNumber ; l_counter++ )
+{
+   <span class="multi-line-comment">/* Rangement de l'entrée à l'index donné par son identifiant */</span>
+   <span class="keyword">if</span> ( l_dynEntry-&gt;<span class="field">dTag</span> &lt;= <span class="define">K_MK_LOADER_ELF32_DT_BIND_NOW</span> )
+      p_elf32Parser-&gt;<span class="field">dynTable</span>.<span class="field">entry</span> [ l_dynEntry-&gt;<span class="field">dTag</span> ] = *l_dynEntry;
+   
+   <span class="multi-line-comment">/* Passage à l'entrée suivante */</span>
+   l_dynEntry++;
+}
+</pre>
+
+            <p>
+               Les adresses de cette table sont relatives au début du programme. Pour obtenir l'adresse réelle d'une
+               table, le loader ajoute <span class="bold-strong">baseAddr</span>.
+            </p>
+
+            <h2 id="s8">8. Les tables de symboles, de chaînes et de hachage</h2>
+
+            <p>
+               Trois tables permettent d'identifier les symboles référencés par le programme :
+            </p>
+            <ul>
+               <li><span class="gray">✔</span> La table <strong>.dynsym</strong> regroupe les symboles. Chaque entrée
+                  occupe 16 octets.</li>
+               <li><span class="gray">✔</span> La table <strong>.dynstr</strong> contient les noms des symboles sous
+                  forme de chaînes de caractères.</li>
+               <li><span class="gray">✔</span> La table <strong>.hash</strong> permet de retrouver rapidement un symbole
+                  à partir de son nom.</li>
+            </ul>
+            <p>
+               Le tableau ci-dessous décrit une entrée de la table des symboles :
+            </p>
+            <div class="table-scroll-container">
+               <table>
+                  <colgroup>
+                     <col style="width: 30%">
+                     <col style="width: 70%">
+                  </colgroup>
+                  <thead>
+                     <tr>
+                        <th>Champ</th>
+                        <th>Rôle</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td><span class="gray">stName</span></td>
+                        <td>Index du nom du symbole dans la table des chaînes.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">stValue</span></td>
+                        <td>Adresse du symbole, relative au début du programme.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">stSize</span></td>
+                        <td>Taille du symbole en octets.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">stInfo</span></td>
+                        <td>Les 4 bits de poids fort donnent le type de liaison (<span class="bold-strong">LOCAL</span>
+                           : 0, <span class="bold-strong">GLOBAL</span> : 1, <span class="bold-strong">WEAK</span> : 2).
+                        </td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">stOther</span></td>
+                        <td>Visibilité du symbole.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">stShndx</span></td>
+                        <td>Index de section. La valeur <span class="bold-strong">SHN_UNDEF</span> (0) indique que le
+                           symbole est défini ailleurs.</td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+            <br>
+            <p>
+               Un symbole dont <span class="bold-strong">stShndx</span> vaut <span class="bold-strong">SHN_UNDEF</span>
+               doit être résolu en dehors du programme, dans une bibliothèque ou dans le noyau. Seuls les symboles de
+               liaison <span class="bold-strong">GLOBAL</span> ou <span class="bold-strong">WEAK</span> peuvent l'être.
+            </p>
+
+            <h2 id="s9">9. Les tables de relocalisation</h2>
+
+            <p>
+               Une table de relocalisation liste les emplacements mémoire à corriger après le chargement. Deux formats
+               existent :
+            </p>
+            <div class="table-scroll-container">
+               <table>
+                  <colgroup>
+                     <col style="width: 25%">
+                     <col style="width: 20%">
+                     <col style="width: 55%">
+                  </colgroup>
+                  <thead>
+                     <tr>
+                        <th>Format</th>
+                        <th>Taille d'une entrée</th>
+                        <th>Champs</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td><span class="gray">REL (<span class="bold-strong">DT_REL</span>)</span></td>
+                        <td>8 octets</td>
+                        <td><span class="bold-strong">rOffset</span> et <span class="bold-strong">rInfo</span>. Le
+                           format ne contient pas d'addend et le loader utilise la valeur 0.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">RELA (<span class="bold-strong">DT_RELA</span>)</span></td>
+                        <td>12 octets</td>
+                        <td><span class="bold-strong">rOffset</span>, <span class="bold-strong">rInfo</span> et <span
+                              class="bold-strong">rAddend</span>.</td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+            <br>
+            <p>
+               Le champ <span class="bold-strong">rOffset</span> désigne l'emplacement à corriger, relatif au début du
+               programme. Le champ <span class="bold-strong">rInfo</span> regroupe deux informations :
+            </p>
+            <ul>
+               <li><span class="gray">✔</span> Les 8 bits de poids faible donnent le <strong>type</strong> de la
+                  relocalisation.</li>
+               <li><span class="gray">✔</span> Les 24 bits de poids fort donnent l'<strong>index</strong> du symbole
+                  dans la table des symboles.</li>
+            </ul>
+            <p>
+               Le tableau ci-dessous décrit le traitement réalisé par le loader pour chaque type de relocalisation :
+            </p>
+            <div class="table-scroll-container">
+               <table>
+                  <colgroup>
+                     <col style="width: 30%">
+                     <col style="width: 12%">
+                     <col style="width: 58%">
+                  </colgroup>
+                  <thead>
+                     <tr>
+                        <th>Type</th>
+                        <th>Valeur</th>
+                        <th>Traitement par le loader</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td><span class="gray">R_ARM_RELATIVE</span></td>
+                        <td>23</td>
+                        <td>L'adresse de base est ajoutée à la valeur stockée à l'emplacement à corriger.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">R_ARM_ABS32</span></td>
+                        <td>2</td>
+                        <td>L'adresse du symbole, augmentée de l'adresse de base, est ajoutée à la valeur stockée à
+                           l'emplacement à corriger.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">R_ARM_GLOB_DAT</span></td>
+                        <td>21</td>
+                        <td>L'adresse du symbole est écrite à l'emplacement à corriger. Si le symbole n'est pas défini
+                           par le programme, il est recherché dans les bibliothèques puis dans le noyau.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">R_ARM_JUMP_SLOT</span></td>
+                        <td>22</td>
+                        <td>L'adresse d'une fonction externe est écrite dans l'entrée de la GOT utilisée par la PLT.
+                           Ce type n'est pas supporté et le loader retourne <span
+                              class="bold-strong">K_MK_ERROR_UNRESOLVED</span>.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">R_ARM_COPY</span></td>
+                        <td>20</td>
+                        <td>La valeur initiale d'une variable d'une bibliothèque partagée est copiée dans la zone
+                           réservée par l'exécutable. Ce type n'est pas supporté et le loader retourne <span
+                              class="bold-strong">K_MK_ERROR_UNRESOLVED</span>.</td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+            <br>
+            <p>
+               Pour un fichier de type <span class="bold-strong">ET_DYN</span>, la dernière étape du chargement
+               consistera
+               à parcourir la table de relocalisation puis d'appliquer les
+               corrections nécessaires. Ce mécanisme fera néanmoins l'objet d'un chapitre à part entière.
+            </p>
+
+            <h2 id="s10">10. Conclusion</h2>
+            <p>
+               Cet article décrit le format <strong>ELF32</strong> tel qu'un loader pourrait l'exploiter, du chargement
+               des
+               segments du programme jusqu'aux prémices de la
+               relocalisation.
+            </p>
+            <p>Dans le prochain article, nous nous concentrerons sur la compilation d'une application
+               externe. Nous étudierons les options de compilation spécifiques à celle-ci puis nous analyserons le
+               binaire généré afin de visualiser les informations décrites dans ce chapitre.
+            </p>
+
+
+            <nav class="pager" aria-label="Articles voisins">
+               <a class="pager-prev" href="./principe.html"><span class="pager-label"><svg width="18" height="18"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M19 12H5M11 6l-6 6 6 6" />
+                     </svg>Précédent</span><span class="pager-title">Principes du chargement dynamique de
+                     code</span></a>
+               <a class="pager-next" href="./compilation.html"><span class="pager-label">Suivant<svg width="18"
+                        height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                     </svg></span><span class="pager-title">Compiler une application chargeable</span></a>
+            </nav>
+            <a class="back-link" href="./index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M19 12H5M11 6l-6 6 6 6" />
+               </svg> Retour au parcours</a>
+         </article>
+
+         <aside class="article-aside">
+            <div class="aside-card">
+               <p class="aside-title">Dans cet article</p>
+               <nav class="toc" aria-label="Sommaire">
+                  <a href="#s1">1. Présentation</a>
+                  <a href="#s2">2. Structure d'un fichier ELF32</a>
+                  <a href="#s3">3. L'en-tête du fichier</a>
+                  <a href="#s4">4. La table des segments</a>
+                  <a href="#s5">5. Le chargement des segments</a>
+                  <a href="#s6">6. Les fichiers ET_EXEC et ET_DYN</a>
+                  <a href="#s7">7. La table dynamique</a>
+                  <a href="#s8">8. Les tables de symboles, de chaînes et de hachage</a>
+                  <a href="#s9">9. Les tables de relocalisation</a>
+                  <a href="#s10">10. Conclusion</a>
+               </nav>
+            </div>
+         </aside>
+
+      </div>
+
+   </main>
+
+   <footer class="site-footer">
+      <div class="wrap">
+         <p>La Fabrique du MCU · Copyright © 2024-2026</p>
+         <nav class="footer-nav" aria-label="Pied de page">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <a href="../loader/index.html">Loaders</a>
+            <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="../contact/contact.html">Contact</a>
+         </nav>
+      </div>
+   </footer>
+</body>
+
+</html>

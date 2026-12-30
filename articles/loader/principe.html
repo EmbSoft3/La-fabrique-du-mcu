@@ -70,9 +70,11 @@
             <h2 id="s1">1. Présentation</h2>
 
             <p>
-               Le loader de <strong>Mk</strong> est capable d'exécuter des applications qui n'ont pas été compilées avec
+               Le loader de <span class="bold-strong">Mk</span> est capable d'exécuter des applications qui n'ont pas
+               été compilées avec
                le noyau.
-               Du point de vue de <strong>Mk</strong>, une application est un fichier ELF32 stocké sur un système de
+               Du point de vue de <span class="bold-strong">Mk</span>, une application est un fichier ELF32 stocké sur
+               un système de
                fichiers.
                Celles-ci peuvent être lues par son chargeur dynamique, copiées en
                mémoire RAM puis relocalisées afin d'être correctement exécutées.
@@ -188,7 +190,8 @@
                Malheureusement, dans la majorité des cas, les microcontrôleurs ne sont pas équipés de MMU. L'espace
                d'adressage
                est unique et est partagé par le noyau et toutes ses applications. </p>
-            <p>Étant donné que le noyau <strong>Mk</strong> s'exécute sur un Cortex-M7, il ne bénéficie pas
+            <p>Étant donné que le noyau <span class="bold-strong">Mk</span> s'exécute sur un Cortex-M7, il ne bénéficie
+               pas
                des avantages précédents. Il met alors en œuvre la stratégie ci-dessous pour charger une application :
             </p>
             <ul>
@@ -278,9 +281,8 @@
 
             <nav class="pager" aria-label="Articles voisins">
                <span></span>
-               <a class="pager-next" href="../progress/progress.html"><span class="pager-label">Suivant<svg width="18"
-                        height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        aria-hidden="true">
+               <a class="pager-next" href="./elf.html"><span class="pager-label">Suivant<svg width="18" height="18"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M5 12h14M13 6l6 6-6 6" />
                      </svg></span><span class="pager-title">Le format ELF32</span></a>
             </nav>
