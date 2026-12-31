@@ -57,10 +57,10 @@
             logiciel, du format ELF32, en passant par la table
             des symboles, les relocalisations et la résolution dynamique de symboles.</p>
          <div class="actions">
-            <a class="button button-primary" href="https://github.com/EmbSoft3/Mk" target="_blank"
-               rel="noopener noreferrer">Voir le code sur GitHub</a>
             <a class="button button-outline" href="https://github.com/EmbSoft3/Sym2srec" target="_blank"
                rel="noopener noreferrer">Découvrir Sym2srec</a>
+            <a class="button button-primary" href="https://github.com/EmbSoft3/Mk" target="_blank"
+               rel="noopener noreferrer">Voir le code sur GitHub</a>
          </div>
          <div class="progress">
             <div class="progress-head"><span>Difficulté du parcours</span><strong>Avancé</strong></div>
@@ -77,9 +77,9 @@
             <details class="group" open>
                <summary>
                   <span class="group-head"><span class="card-kicker">Prise en main</span>
-                     <h3>Comprendre le chargement dynamique</h3>
+                     <h3>Charger un programme ELF</h3>
                   </span>
-                  <span class="group-count">3 articles<svg class="chevron" width="20" height="20" viewBox="0 0 24 24"
+                  <span class="group-count">4 articles<svg class="chevron" width="20" height="20" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M6 15l6-6 6 6" />
                      </svg></span>
@@ -103,66 +103,16 @@
                            aria-hidden="true">
                            <path d="M5 12h14M13 6l6 6-6 6" />
                         </svg></a></li>
-                  <li><a class="row" href="../progress/progress.html"><span class="row-num">3</span><span
+                  <li><a class="row" href="../loader/compilation.html"><span class="row-num">3</span><span
                            class="row-body"><span class="row-title">Compiler une application chargeable</span><span
                               class="row-desc">Cet article explique comment compiler et lier une application externe
                               pour qu'elle puisse être chargée à n'importe quelle adresse : code indépendant de la
-                              position, table GOT, déclaration des fonctions du noyau avec extern et génération d'un
-                              fichier ELF de type ET_DYN.</span></span><span class="pill pill-soon">À venir</span></a>
-                  </li>
-               </ul>
-            </details>
-
-            <details class="group is-orange" open>
-               <summary>
-                  <span class="group-head"><span class="card-kicker">Exporter l'API</span>
-                     <h3>La table des symboles du noyau</h3>
-                  </span>
-                  <span class="group-count">2 articles<svg class="chevron" width="20" height="20" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path d="M6 15l6-6 6 6" />
-                     </svg></span>
-               </summary>
-               <ul class="rows">
+                              position, table GOT, déclaration des fonctions du noyau et génération d'un
+                              fichier ELF de type ET_DYN.</span></span><svg class="arrow" width="18" height="18"
+                           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg></a></li>
                   <li><a class="row" href="../progress/progress.html"><span class="row-num">4</span><span
-                           class="row-body"><span class="row-title">Exporter les symboles du noyau avec
-                              Sym2srec</span><span class="row-desc">Cet article présente la chaîne de génération du
-                              fichier Mk.srec : édition de liens, suppression des symboles de débogage, organisation du
-                              fichier S-Record et en-tête de la zone des symboles. Il précise la différence entre le
-                              fichier à flasher (.srec) et le fichier de débogage (.elf).</span></span><span
-                           class="pill pill-soon">À venir</span></a></li>
-                  <li><a class="row" href="../progress/progress.html"><span class="row-num">5</span><span
-                           class="row-body"><span class="row-title">Rechercher un symbole : table de hachage GNU et
-                              filtre de Bloom</span><span class="row-desc">Cet article décrit le protocole de résolution
-                              d'un symbole du noyau : calcul du hash GNU, test du filtre de Bloom, parcours des buckets
-                              et comparaison des noms.</span></span><span class="pill pill-soon">À venir</span></a></li>
-               </ul>
-            </details>
-
-            <details class="group" open>
-               <summary>
-                  <span class="group-head"><span class="card-kicker">Charger en mémoire</span>
-                     <h3>Charger un programme ELF</h3>
-                  </span>
-                  <span class="group-count">3 articles<svg class="chevron" width="20" height="20" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path d="M6 15l6-6 6 6" />
-                     </svg></span>
-               </summary>
-               <ul class="rows">
-                  <li><a class="row" href="../progress/progress.html"><span class="row-num">6</span><span
-                           class="row-body"><span class="row-title">Ouvrir et valider un fichier ELF</span><span
-                              class="row-desc">Cet article détaille l'ouverture du fichier depuis le système de
-                              fichiers, la lecture de l'en-tête et les contrôles de validité effectués avant le
-                              chargement (classe 32 bits, ordre des octets, architecture ARM, taille des
-                              structures).</span></span><span class="pill pill-soon">À venir</span></a></li>
-                  <li><a class="row" href="../progress/progress.html"><span class="row-num">7</span><span
-                           class="row-body"><span class="row-title">Copier les segments en mémoire RAM</span><span
-                              class="row-desc">Cet article explique le parcours de la table des segments, le chargement
-                              des segments PT_LOAD et PT_DYNAMIC dans la page mémoire allouée, la mise à zéro de la
-                              section .bss et le calcul de l'adresse de démarrage de l'application.</span></span><span
-                           class="pill pill-soon">À venir</span></a></li>
-                  <li><a class="row" href="../progress/progress.html"><span class="row-num">8</span><span
                            class="row-body"><span class="row-title">Relocaliser une application</span><span
                               class="row-desc">Cet article présente l'analyse de la table dynamique, les tables de
                               relocalisation REL et RELA, le traitement des relocalisations R_ARM_RELATIVE, R_ARM_ABS32
@@ -182,13 +132,13 @@
                      </svg></span>
                </summary>
                <ul class="rows">
-                  <li><a class="row" href="../progress/progress.html"><span class="row-num">9</span><span
+                  <li><a class="row" href="../progress/progress.html"><span class="row-num">7</span><span
                            class="row-body"><span class="row-title">Résoudre les symboles externes</span><span
                               class="row-desc">Cet article détaille la stratégie de résolution d'un symbole non défini :
                               recherche dans les bibliothèques externes, puis dans la table des symboles du noyau, et la
                               différence entre la table de hachage ELF classique et la table de hachage
                               GNU.</span></span><span class="pill pill-soon">À venir</span></a></li>
-                  <li><a class="row" href="../progress/progress.html"><span class="row-num">10</span><span
+                  <li><a class="row" href="../progress/progress.html"><span class="row-num">8</span><span
                            class="row-body"><span class="row-title">Gérer les bibliothèques partagées</span><span
                               class="row-desc">Cet article présente la gestion des dépendances (DT_NEEDED) : chargement
                               récursif, recherche dans le répertoire de l'application puis dans le répertoire système,
@@ -196,11 +146,11 @@
                               ressources.</span></span><span class="pill pill-soon">À venir</span></a></li>
                </ul>
             </details>
-            <!--
-            <details class="group" open>
+
+            <details class="group is-orange" open>
                <summary>
-                  <span class="group-head"><span class="card-kicker">Mettre en œuvre</span>
-                     <h3>Utiliser et diagnostiquer</h3>
+                  <span class="group-head"><span class="card-kicker">Aller plus loin</span>
+                     <h3>La table des symboles du noyau</h3>
                   </span>
                   <span class="group-count">2 articles<svg class="chevron" width="20" height="20" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -208,32 +158,39 @@
                      </svg></span>
                </summary>
                <ul class="rows">
-                  <li><a class="row" href="../progress/progress.html"><span class="row-num">11</span><span
-                           class="row-body"><span class="row-title">Charger et exécuter une application depuis le
-                              système de fichiers</span><span class="row-desc">Cet article montre comment initialiser le
-                              loader, charger une application externe, récupérer son adresse de démarrage et libérer les
-                              ressources allouées lorsqu'elle se termine.</span></span><span class="pill pill-soon">À
-                           venir</span></a></li>
-                  <li><a class="row" href="../progress/progress.html"><span class="row-num">12</span><span
-                           class="row-body"><span class="row-title">Diagnostiquer les erreurs de chargement</span><span
-                              class="row-desc">Cet article recense les codes d'erreur retournés par le loader (symbole
-                              non résolu, fichier corrompu, format non supporté, bibliothèque introuvable), leurs causes
-                              les plus courantes et les méthodes de débogage associées.</span></span><span
+                  <li><a class="row" href="../progress/progress.html"><span class="row-num">9</span><span
+                           class="row-body"><span class="row-title">Exporter les symboles du noyau avec
+                              Sym2srec</span><span class="row-desc">Cet article présente la chaîne de génération du
+                              fichier Mk.srec : édition de liens, suppression des symboles de débogage, organisation du
+                              fichier S-Record et en-tête de la zone des symboles. Il précise la différence entre le
+                              fichier à flasher (.srec) et le fichier de débogage (.elf).</span></span><span
                            class="pill pill-soon">À venir</span></a></li>
+                  <li><a class="row" href="../progress/progress.html"><span class="row-num">10</span><span
+                           class="row-body"><span class="row-title">Rechercher un symbole : table de hachage GNU et
+                              filtre de Bloom</span><span class="row-desc">Cet article décrit le protocole de résolution
+                              d'un symbole du noyau : calcul du hash GNU, test du filtre de Bloom, parcours des buckets
+                              et comparaison des noms.</span></span><span class="pill pill-soon">À venir</span></a></li>
                </ul>
             </details>
-         -->
+
             <details class="group" open>
                <summary>
                   <span class="group-head"><span class="card-kicker">Ressources</span>
                      <h3 id="titre-refs">Liens utiles</h3>
                   </span>
-                  <span class="group-count">7 documents<svg class="chevron" width="20" height="20" viewBox="0 0 24 24"
+                  <span class="group-count">8 documents<svg class="chevron" width="20" height="20" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M6 15l6-6 6 6" />
                      </svg></span>
                </summary>
                <ul class="rows">
+                  <li><a class="row" href="https://en.wikipedia.org/wiki/Executable_and_Linkable_Format" target="_blank"
+                        rel="noopener noreferrer nofollow"><span class="row-body"><span class="row-title">Executable and
+                              Linkable Format</span><span class="row-desc">Description du format de fichier
+                              ELF.</span></span><svg class="arrow" width="18" height="18" viewBox="0 0 24 24"
+                           fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                           <path d="M7 17L17 7M8 7h9v9" />
+                        </svg></a></li>
                   <li><a class="row" href="https://flapenguin.me/elf-dt-hash" target="_blank"
                         rel="noopener noreferrer nofollow"><span class="row-body"><span class="row-title">ELF DT_HASH
                               format</span><span class="row-desc">Structure de la table de hachage des symboles
@@ -251,7 +208,7 @@
                         </svg></a></li>
                   <li><a class="row" href="https://blogs.oracle.com/solaris/post/gnu-hash-elf-sections" target="_blank"
                         rel="noopener noreferrer nofollow"><span class="row-body"><span class="row-title">GNU Hash ELF
-                              sections — Oracle</span><span class="row-desc">Article d’Oracle sur les sections ELF GNU
+                              sections — Oracle</span><span class="row-desc">Article d'Oracle sur les sections ELF GNU
                               Hash.</span></span><svg class="arrow" width="18" height="18" viewBox="0 0 24 24"
                            fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                            <path d="M7 17L17 7M8 7h9v9" />
@@ -296,6 +253,9 @@
                         </svg></a></li>
                </ul>
             </details>
+
+         </div>
+         <div>
 
          </div>
       </section>

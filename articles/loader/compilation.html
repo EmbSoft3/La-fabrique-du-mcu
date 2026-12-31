@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <meta name="description"
+      content="Compiler une application chargeable par le loader de Mk : options GCC, script d'édition de liens et analyse du fichier ELF généré avec readelf, illustrés avec l'application BlinkLed.">
+   <title>Compiler une application chargeable | La Fabrique du MCU</title>
+   <link rel="icon" type="image/png" href="../../favicon.png">
+   <link rel="preload" href="../../assets/fonts/NotoColorEmoji-Regular.woff2" as="font" type="font/woff2" crossorigin>
+   <link rel="canonical" href="https://lafabriquedumcu.com/articles/loader/compilation.html">
+   <link href="../../assets/css/fonts.css" rel="stylesheet">
+   <link href="../../assets/css/home.css" rel="stylesheet">
+   <link href="../../assets/css/parcours.css" rel="stylesheet">
+   <link href="../../assets/css/article.css" rel="stylesheet">
+</head>
+
+<body>
+   <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+   <header class="site-header">
+      <div class="wrap">
+         <a class="logo" href="../../index.html">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+               aria-hidden="true">
+               <rect x="6" y="6" width="12" height="12" rx="1" />
+               <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+            </svg>
+            La Fabrique du MCU
+         </a>
+         <nav class="site-nav" aria-label="Navigation principale">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <a href="../loader/index.html" aria-current="true">Loaders</a>
+            <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="../contact/contact.html">Contact</a>
+            <a class="search-link" href="../rtos/api.html" aria-label="Rechercher dans la documentation">
+               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2bbc8a" stroke-width="2"
+                  aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-4-4" />
+               </svg>
+            </a>
+         </nav>
+      </div>
+   </header>
+
+   <main id="contenu">
+
+      <section class="wrap article-head" aria-labelledby="titre-article">
+         <nav class="crumb" aria-label="Fil d'Ariane"><a href="../../index.html">Accueil</a> › <a href="./index.html">Le
+               chargement dynamique de code</a> › <span aria-current="page">Compiler une application chargeable</span>
+         </nav>
+         <h1 id="titre-article">Compiler une application chargeable</h1>
+      </section>
+
+      <div class="wrap article-layout">
+
+         <article class="article-body">
+            <p>
+               Une application compatible avec le loader de <span class="bold-strong">Mk</span> doit respecter plusieurs
+               contraintes. Dans une première partie, cet article présentera
+               les options de compilation et d'édition de liens qui permettent de créer une application simple.
+               Puis, dans une seconde partie, une analyse détaillée d'un
+               fichier de programmation sera réalisée afin de mieux appréhender les notions découvertes dans
+               l'article
+               précédent.
+            </p>
+
+            <h2 id="s1">1. Présentation</h2>
+
+            <p>
+               L'application <a href="https://github.com/EmbSoft3/BlinkLed" target="_blank"
+                  rel="noopener noreferrer"><span class="bold-strong underline">BlinkLed</span></a> est un exemple
+               minimal
+               d'application dynamique
+               pour <strong>Mk</strong>. Celle-ci fait clignoter une LED à une fréquence définie par un argument
+               passé en ligne de commande. Elle sera utilisée comme support de notre article car elle contient tout ce
+               qu'une
+               application doit fournir pour être chargée par le loader.
+            </p>
+            <p>
+               Le projet est organisé de la manière suivante :
+            </p>
+            <ul>
+               <li><span class="gray">✔</span> Le répertoire <span class="bold-strong">Sources</span> contient le code
+                  (<span class="bold-strong">mk_application_main.c</span>) et le
+                  descripteur de l'application (<span class="bold-strong">mk_application_data.c</span>).</li>
+               <li><span class="gray">✔</span> Le répertoire <span class="bold-strong">Make</span> contient le script
+                  d'édition de liens (<span class="bold-strong">linker.ld</span>).</li>
+               <li><span class="gray">✔</span> Les fichiers <span class="bold-strong">CMakeLists.txt</span> et <span
+                     class="bold-strong">CMakePresets.json</span> décrivent la compilation. Le preset
+                  <strong>release-BlinkLed</strong> produit un binaire optimisé (<span
+                     class="bold-strong">-Ofast</span>) et supprime ses symboles de débogage alors que le preset
+                  <strong>debug-BlinkLed</strong> produit un binaire non optimisé (<span class="bold-strong">-O0
+                     -g3</span>) qui conserve les symboles.
+               </li>
+            </ul>
+            <p>
+               La compilation est réalisée avec la chaîne GNU Arm Embedded Toolchain 10.3-2021.10 et produit le fichier
+               <span class="bold-strong">blinkLed.elf</span> ainsi que le fichier <span
+                  class="bold-strong">blinkLed.map</span>. Les prototypes des fonctions du noyau utilisées doivent être
+               présents
+               dans le répertoire <span class="bold-strong">../Mk/Mk/Includes</span>.
+            </p>
+
+            <p>
+               Le code de l'application <span class="bold-strong">BlinkLed</span> est le suivant :
+            </p>
+
+            <pre class="code">
+<span class="multi-line-comment">/* Variable globale (symbole défini par l'application) */</span>
+<span class="keyword">uint32_t</span> var = <span class="number">1</span>;
+
+<span class="multi-line-comment">/* Bascule de la LED */</span>
+<span class="keyword">static void</span> <span class="function">gpio_toggle</span> ( <span class="keyword">void</span> )
+{
+   <span class="keyword">if</span> ( var == <span class="number">0</span> )
+   {
+      <span class="function">mk_gpio_set</span> ( <span class="define">K_MK_GPIO_SYSID</span>, <span class="define">K_MK_GPIO_PIN_LED1</span>, <span class="number">0</span>, <span class="define">K_MK_NULL</span> );
+      var = <span class="number">1</span>;
+   }
+   <span class="keyword">else</span>
+   {
+      <span class="function">mk_gpio_set</span> ( <span class="define">K_MK_GPIO_SYSID</span>, <span class="define">K_MK_GPIO_PIN_LED1</span>, <span class="number">1</span>, <span class="define">K_MK_NULL</span> );
+      var = <span class="number">0</span>;
+   }
+
+   <span class="keyword">return</span>;
+}
+
+<span class="multi-line-comment">/* Point d'entrée de l'application BlinkLed */</span>
+<span class="keyword">void</span> <span class="function">main</span> ( T_mkAddr p_param )
+{
+   <span class="keyword">uint32_t</span> l_rate;
+   <span class="keyword">uint8_t</span> l_argv [ <span class="number">16</span> ] = { <span class="number">0</span> };
+   <span class="type">T_str8</span> l_arguments = <span class="define">K_MK_NULL</span>;
+   <span class="type">T_mkGPIOSetting</span> l_setting = { <span class="define">K_MK_GPIO_OUTPUT</span>, <span class="define">K_MK_GPIO_PUSHPULL</span>, <span class="define">K_MK_GPIO_PULLUP</span> };
+   <span class="type">T_mkApplication</span>* l_application = ( <span class="type">T_mkApplication</span>* ) p_param;
+
+   <span class="multi-line-comment">/* Lecture du premier argument de la ligne de commande et conversion en entier */</span>
+   ( <span class="keyword">void</span> ) <span class="function">mk_application_getCmdLine</span> ( l_application, &amp;l_arguments );
+   ( <span class="keyword">void</span> ) <span class="function">mk_application_getArgv</span> ( l_arguments, &amp;l_arguments, l_argv, <span class="number">16</span>, <span class="define">K_MK_FONT_ASCII</span> );
+   l_rate = ( <span class="keyword">uint32_t</span> ) <span class="function">mk_utils_atoi</span> ( l_argv, <span class="number">10</span> );
+
+   <span class="multi-line-comment">/* Configuration de la broche connectée au voyant en sortie */</span>
+   <span class="function">mk_gpio_setup</span> ( K_MK_GPIO_SYSID, K_MK_GPIO_PIN_LED1, &amp;l_setting, K_MK_NULL );
+
+   <span class="multi-line-comment">/* Boucle pour toujours */</span>
+   <span class="keyword">while</span> ( <span class="number">1</span> )
+   {
+      <span class="function">gpio_toggle</span> ( );
+      <span class="function">mk_task_sleep</span> ( l_rate );
+   }
+
+   <span class="keyword">return</span>;
+}
+</pre>
+
+            <p>
+               Celui-ci fait intervenir plusieurs symboles externes à l'application
+               présents dans le noyau
+               (<span class="bold-strong">mk_gpio_set</span>, <span
+                  class="bold-strong">mk_application_getCmdLine</span>, etc.). Leur adresse, inconnue au
+               moment de la compilation, devra être résolue contrairement à celle des symboles définis par l'application
+               (<span class="bold-strong">main</span>, <span class="bold-strong">var</span>, etc.), qui devra seulement
+               être
+               relocalisée.
+            </p>
+
+            <h2 id="s2">2. Les contraintes imposées par le loader</h2>
+
+            <p>
+               Le loader n'accepte qu'un fichier qui respecte les contraintes décrites dans l'article "<a
+                  href="./elf.html"><span class="bold-strong">Le format ELF32</span></a>". Le tableau ci-dessous
+               récapitule ces contraintes ainsi que le moyen utilisé par l'application BlinkLed pour les respecter :
+            </p>
+            <div class="table-scroll-container">
+               <table>
+                  <colgroup>
+                     <col style="width: 30%">
+                     <col style="width: 30%">
+                     <col style="width: 35%">
+                  </colgroup>
+                  <thead>
+                     <tr>
+                        <th>Contrainte</th>
+                        <th>Raison</th>
+                        <th>Moyen mis en œuvre</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td><span class="gray">Fichier de type ET_DYN</span></td>
+                        <td>Seul ce type permet de corriger les adresses contenues dans le programme.</td>
+                        <td><span class="bold-strong">-shared</span></td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">Code indépendant de la position</span></td>
+                        <td>Le programme est copié à une adresse connue seulement lors du chargement.</td>
+                        <td><span class="bold-strong">-fPIC</span></td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">Aucune relocalisation R_ARM_JUMP_SLOT</span></td>
+                        <td>Le type n'est pas supporté par le loader.</td>
+                        <td><span class="bold-strong">-mlong-calls</span></td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">Table de hachage DT_HASH présente</span></td>
+                        <td>Sans elle, aucune relocalisation n'est appliquée.</td>
+                        <td>Option par défaut de l'éditeur de liens</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">Image contenue dans une page de 64 Kio</span></td>
+                        <td>Les segments qui dépassent la page ne sont pas chargés.</td>
+                        <td>Région mémoire de 0x10000 octets dans <span class="bold-strong">linker.ld</span></td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">Aucun code de démarrage ni bibliothèque C</span></td>
+                        <td>Le loader ne fournit que le programme de l'application.</td>
+                        <td><span class="bold-strong">-nostartfiles -nodefaultlibs -nolibc -nostdlib</span></td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">Même ABI que le noyau</span></td>
+                        <td>Les paramètres des fonctions de l'API sont passés selon les mêmes conventions.</td>
+                        <td><span class="bold-strong">-mcpu=cortex-m7 -mthumb -mfloat-abi=hard -mfpu=fpv5-sp-d16</span>
+                        </td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+            <br>
+
+            <h2 id="s3">3. La compilation</h2>
+
+            <p>
+               Les options de compilation de BlinkLed sont regroupées dans le fichier <span
+                  class="bold-strong">CMakeLists.txt</span>. Le tableau ci-dessous décrit celles qui concernent le
+               chargement dynamique :
+            </p>
+            <div class="table-scroll-container">
+               <table>
+                  <colgroup>
+                     <col style="width: 38%">
+                     <col style="width: 62%">
+                  </colgroup>
+                  <thead>
+                     <tr>
+                        <th>Option</th>
+                        <th>Rôle</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td><span class="gray">-fPIC</span></td>
+                        <td>Génère un code indépendant de sa position. Les accès aux variables globales et aux fonctions
+                           externes passent par la table GOT.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">-mlong-calls</span></td>
+                        <td>Appelle les fonctions par un branchement indirect (adresse chargée dans un registre) et non
+                           par l'instruction BL.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">-mcpu=cortex-m7 -mthumb<br>-mfloat-abi=hard -mfpu=fpv5-sp-d16</span></td>
+                        <td>Cible le même processeur et la même ABI que le noyau.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">-ffreestanding -fno-builtin -nostdinc</span></td>
+                        <td>Désactive la bibliothèque C de l'hôte. Les types et les fonctions proviennent uniquement des
+                           en-têtes de <strong>Mk</strong>.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">-Ofast<br>-O0 -g3</span></td>
+                        <td>Niveaux d'optimisation des presets release et debug.</td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+            <br>
+
+            <p>
+               L'appel d'une fonction du noyau illustre l'effet des options <span class="bold-strong">-fPIC</span> et
+               <span class="bold-strong">-mlong-calls</span>. Dans l'extrait de code ci-dessous,
+               la fonction <span class="bold-strong">main</span> de BlinkLed convertit l'argument de la ligne de
+               commande en entier avec la fonction <span class="bold-strong">mk_utils_atoi</span> :
+            </p>
+
+            <pre class="code">
+<span class="multi-line-comment">/* Conversion de l'argument en entier */</span>
+l_rate = ( <span class="type">uint32_t</span> ) <span class="function">mk_utils_atoi</span> ( ( T_str8 ) l_argv, <span class="number">10</span> );
+</pre>
+            <br>
+            <p>
+               Or, le compilateur ne connaît pas l'adresse de cette fonction. Pour pallier cette problématique, le
+               programme vient lire
+               une adresse dans une entrée d'une table spéciale appelée la
+               <strong>GOT</strong> (Global Offset Table). Cette table est située dans l'image de l'application.
+               L'extrait de désassemblage ci-dessous montre comment l'appel de la fonction <span
+                  class="bold-strong">mk_utils_atoi</span> est réalisé dans le fichier
+               généré :
+            </p>
+            <pre class="code">
+ldr     r4, [pc, #136]    @ décalage entre cette instruction et la GOT
+add     r4, pc            @ r4 contient l'adresse de la GOT
+...
+ldr     r3, [pc, #92]     @ décalage de l'entrée mk_utils_atoi dans la GOT
+ldr     r3, [r4, r3]      @ lecture de l'adresse de la fonction
+blx     r3                @ branchement vers la fonction
+</pre>
+            <br>
+
+            <div class="comment">
+               <p class="comment-logo">💬</p>
+               <p>
+                  La <strong>GOT</strong> (Global Offset Table) est un tableau d'adresses placé dans l'image de
+                  l'application. Le code la localise relativement au compteur de programme, puis y lit l'adresse des
+                  variables globales et des fonctions externes. Le loader ne corrige donc que ce tableau et ne touche
+                  pas aux instructions.
+               </p>
+            </div>
+
+            <p>
+               La figure ci-dessous illustre ce mécanisme :
+            </p>
+            <figure>
+               <img src="../../images/loader/loader-got.svg" alt="Appel d'une fonction du noyau via la GOT">
+               <figcaption>
+                  <span class="underline">Figure 1</span> : appel d'une fonction du noyau depuis une application.
+               </figcaption>
+            </figure>
+            <p>
+               Le code de l'application ne contient donc pas directement l'adresse des symboles non définis. Ceux-ci
+               sont mis à jour dans la GOT par le loader lors du traitement des relocalisations. Le calcul de l'adresse
+               de la GOT
+               s'effectue
+               relativement au compteur de programme, ce qui rend le code <span class="underline">indépendant de son
+                  adresse de chargement</span>.
+            </p>
+
+            <pre class="code">
+<span class="multi-line-comment">/* Appel direct */</span>
+<span class="multi-line-comment">/* L'adresse est encodée dans l'instruction (BL, aucun changement d'état) */</span>
+bl      gpio_toggle
+
+<span class="multi-line-comment">/* Appel indirect via la GOT */ </span>
+<span class="multi-line-comment">/* L'adresse est lue puis placée dans un registre (BLX, avec bascule d'état) */</span>
+ldr     r4, [pc, #136]    <span class="multi-line-comment">@ décalage entre cette instruction et la GOT</span>
+add     r4, pc            <span class="multi-line-comment">@ r4 contient l'adresse de la GOT</span>
+ldr     r3, [pc, #92]     <span class="multi-line-comment">@ décalage de l'entrée mk_utils_atoi dans la GOT</span>
+ldr     r3, [r4, r3]      <span class="multi-line-comment">@ lecture de l'adresse de la fonction</span>
+blx     r3                <span class="multi-line-comment">@ branchement vers la fonction (état déduit du bit 0)</span>
+</pre>
+
+            <div class="warning">
+               <p class="warning-logo">⚠️</p>
+               <p>L'option <strong>-mlong-calls</strong> est indispensable avec le loader de <strong>Mk</strong>. Sans
+                  elle, le compilateur appelle les fonctions externes par une instruction BL dirigée vers une table PLT.
+                  L'éditeur de liens génère alors des relocalisations <span class="bold-strong">R_ARM_JUMP_SLOT</span>
+                  non supportées par le loader.</p>
+            </div>
+
+            <br>
+            <p>
+               La <strong>PLT</strong> (Procedure Linkage Table) est une table de saut qui contient une entrée pour
+               chaque
+               fonction externe. Sans l'option <span class="bold-strong">-mlong-calls</span>, le compilateur appelle
+               ces fonctions via une instruction <span class="bold-strong">BL</span> que l'éditeur de liens
+               redirige vers l'entrée de la <span class="bold-strong">PLT</span> correspondante. Cette entrée contient
+               un petit bout de code qui lit
+               l'adresse de la fonction à appeler dans la GOT, puis s'y branche comme le montre l'exemple ci-dessous :
+            </p>
+            <pre class="code">
+<span class="multi-line-comment">/* Appel dans main */</span>
+15b6:  bl      0x15ec          <span class="multi-line-comment">@ entrée PLT de mk_utils_atoi</span>
+
+<span class="multi-line-comment">/* Entrée PLT de mk_utils_atoi (case GOT : 0x1500) */</span>
+<span class="multi-line-comment">/* Le registre IP (Intra-Procedure-call) correspond à R12 */</span>
+15ec:  movw    ip, #0xff08     <span class="multi-line-comment">@ 16 bits bas de l’offset</span>
+15f0:  movt    ip, #0xffff     <span class="multi-line-comment">@ ip = 0xffffff08, soit -0xF8</span>
+15f4:  add     ip, pc          <span class="multi-line-comment">@ PC = 0x15f8, donc ip = 0x1500</span>
+15f6:  ldr.w   pc, [ip]        <span class="multi-line-comment">@ lit l’adresse dans la GOT et s’y branche</span>
+15fa:  b.n     0x15f6          <span class="multi-line-comment">@ jamais atteint en fonctionnement normal</span>
+</pre>
+            <br>
+            <p>L'adresse de retour dans le registre <span class="bold-strong">LR</span> n'étant pas modifiée, la
+               fonction appelée revient directement au code appelant en se branchant à l'adresse de ce registre.</p>
+
+            <p>
+               Les entrées de la GOT utilisées par la PLT sont décrites par des relocalisations <span
+                  class="bold-strong">R_ARM_JUMP_SLOT</span>. Elles peuvent être résolues au chargement ou lors du
+               premier
+               appel de la fonction (<em>lazy binding</em>), mode non supporté par le loader.
+            </p>
+
+
+            <h2 id="s4">4. Le script d'édition de liens</h2>
+
+            <p>
+               Le script d'édition de liens de <span class="bold-strong">BlinkLed</span> définit une unique région
+               mémoire de 64 Kio placée à l'adresse
+               0. Cette adresse sera relocalisée par le loader. L'extrait ci-dessous montre l'aperçu du fichier :
+            </p>
+
+            <pre class="code">
+<span class="keyword">ENTRY</span> ( <span class="function">main</span> )
+
+<span class="keyword">MEMORY</span>
+{
+   <span class="field">K_MEMORY_RAM</span> ( rwx ) : <span class="keyword">ORIGIN</span> = <span class="number">0x0000</span>, <span class="keyword">LENGTH</span> = <span class="number">0x10000</span>
+}
+
+<span class="keyword">SECTIONS</span>
+{
+   <span class="define">.descriptor</span> : <span class="keyword">ALIGN</span> ( <span class="number">8</span> )
+   {
+      <span class="keyword">KEEP</span> ( *( .descriptor .descriptor.* ) )
+   } &gt; <span class="field">K_MEMORY_RAM</span>
+
+   <span class="define">.data</span> : <span class="keyword">ALIGN</span> ( <span class="number">8</span> )
+   {
+      *( .data .data.* )
+   } &gt; <span class="field">K_MEMORY_RAM</span>
+
+   <span class="define">.bss</span> ( <span class="keyword">NOLOAD</span> ) : <span class="keyword">ALIGN</span> ( <span class="number">8</span> )
+   {
+      *( .bss .bss.* )
+   } &gt; <span class="field">K_MEMORY_RAM</span>
+
+   <span class="define">.stack</span> ( <span class="keyword">NOLOAD</span> ) : <span class="keyword">ALIGN</span> ( <span class="number">8</span> )
+   {
+      <span class="keyword">KEEP</span> ( *( .stack .stack.* ) )
+   } &gt; <span class="field">K_MEMORY_RAM</span>
+
+   <span class="define">.got</span> : <span class="keyword">ALIGN</span> ( <span class="number">8</span> )
+   {
+      *( .got .got.* )
+   } &gt; <span class="field">K_MEMORY_RAM</span>
+
+   <span class="define">.text</span> : <span class="keyword">ALIGN</span> ( <span class="number">8</span> )
+   {
+      *( .text .text.* )
+   } &gt; <span class="field">K_MEMORY_RAM</span>
+
+   <span class="define">.rodata</span> : <span class="keyword">ALIGN</span> ( <span class="number">8</span> )
+   {
+      *( .rodata .rodata.* )
+   } &gt; <span class="field">K_MEMORY_RAM</span>
+}
+</pre>
+            <br>
+
+            <p>La région mémoire commence à l'adresse 0 et occupe 64 Kio. Le but
+               est de garantir que l'application tient dans une page du loader dès l'édition de liens.
+            </p>
+
+            <p>La pile de l'application (<span class="bold-strong">g_mkStack</span>) est intégrée directement dans la
+               page
+               mémoire dans la section
+               <strong>.stack</strong>.
+            </p>
+
+            <p> Les sections dynamiques (<span class="bold-strong">.dynamic</span>, <span
+                  class="bold-strong">.dynsym</span>, <span class="bold-strong">.dynstr</span>, <span
+                  class="bold-strong">.hash</span> et <span class="bold-strong">.rel.dyn</span>) ne sont pas citées car
+               l'éditeur de liens les place de lui-même à la bonne position.</p>
+
+            <p>La directive <span class="bold-strong">ENTRY</span> désigne l'adresse de la fonction de démarrage
+               écrit
+               dans le champ <span class="bold-strong">eEntry</span> du fichier ELF. Cette valeur n'est pas exploitée
+               par le loader de <span class="bold-strong">Mk</span> car celui-ci préfère récupérer directement cette
+               information dans le descripteur de l'application placé dans la section <span
+                  class="bold-strong">.descriptor</span>.</p>
+
+            <p></p>
+
+            <h2 id="s5">5. Le descripteur d'application </h2>
+
+            <p>
+               La section <strong>.descriptor</strong> est la première du fichier. Elle
+               est située au début de la page mémoire et contient les informations nécessaires au noyau pour charger
+               l'application :
+            </p>
+
+            <pre class="code">
+<span class="multi-line-comment">/* Déclaration d'un descripteur d'application */</span>
+<span class="define">K_MK_SECTION_DESCRIPTOR</span> <span class="type">T_mkApplicationDynamicHeader</span> g_mkApplicationDynamicHeader =
+{
+   <span class="multi-line-comment">/* En-tête de l'application */</span>
+   {
+      <span class="define">K_MK_DISPLAY_APPLICATION_DYNAMICHEADER_MAGICNUMBER</span>,      <span class="multi-line-comment">/* Nombre magique */</span>
+      <span class="keyword">sizeof</span> ( <span class="type">T_mkApplicationDynamicHeader</span> ),                 <span class="multi-line-comment">/* Taille de l'en-tête */</span>
+      <span class="number">0xFFFFFFFF</span>,                                              <span class="multi-line-comment">/* Réservé */</span>
+      <span class="number">1</span>,                                                       <span class="multi-line-comment">/* Version */</span>
+      &amp;g_mkApplicationDynamicHeader.<span class="field">descriptor</span>,                <span class="multi-line-comment">/* Adresse du descripteur */</span>
+      <span class="keyword">sizeof</span> ( <span class="type">T_mkApplicationDescriptor</span> ),                    <span class="multi-line-comment">/* Taille du descripteur */</span>
+      &amp;g_mkApplicationDynamicHeader.<span class="field">metadata</span>,                  <span class="multi-line-comment">/* Adresse des métadonnées de l'application */</span>
+      <span class="keyword">sizeof</span> ( <span class="type">T_mkApplicationMetadata</span> ),                      <span class="multi-line-comment">/* Taille des métadonnées */</span>
+      &amp;g_mkApplicationDynamicHeader.<span class="field">args</span>,                      <span class="multi-line-comment">/* Adresse de la structure des arguments de la ligne de commande */</span>
+      <span class="keyword">sizeof</span> ( <span class="type">T_mkApplicationCmdLineArguments</span> )               <span class="multi-line-comment">/* Taille de la structure des arguments de la ligne de commande */</span>
+   },
+
+   <span class="multi-line-comment">/* Descripteur d'application */</span>
+   {
+      <span class="define">K_MK_APPLICATION_TYPE_DYNAMIC</span> |                          <span class="multi-line-comment">/* Application dynamique */</span>
+      <span class="define">K_MK_APPLICATION_TYPE_DAEMON</span>,                            <span class="multi-line-comment">/* Application d'arrière-plan */</span>
+      <span class="define">K_MK_TYPE_FLOATING_PRIVILEGED</span>,                           <span class="multi-line-comment">/* Tâche privilégiée utilisant l'unité flottante */</span>
+      <span class="define">K_MK_FALSE</span>,                                              <span class="multi-line-comment">/* Pas d'allocation de page mémoire graphique */</span>
+      <span class="define">K_MK_FALSE</span>,                                              <span class="multi-line-comment">/* Pas d'allocation de page mémoire standard */</span>
+      g_mkStack,                                               <span class="multi-line-comment">/* Adresse de la pile */</span>
+      <span class="number">1024</span>,                                                    <span class="multi-line-comment">/* Taille de la pile (en mots 32 bits )*/</span>
+      <span class="function">main</span>,                                                    <span class="multi-line-comment">/* Point d'entrée de l'application */</span>
+      ( <span class="type">T_mkAddr</span> ) <span class="define">K_MK_NULL</span>                                   <span class="multi-line-comment">/* Argument réservé aux applications statiques (non utilisé) */</span>
+   },
+
+   <span class="multi-line-comment">/* Métadonnées de l'application */</span>
+   {
+      ( <span class="type">T_str8</span> ) <span class="string">"BlinkLed"</span>,                                   <span class="multi-line-comment">/* Nom de l'application */</span>
+      ( <span class="type">T_str8</span> ) <span class="string">"Mac Lewis"</span>,                                  <span class="multi-line-comment">/* Auteur de l'application */</span>
+      ( <span class="type">T_str8</span> ) <span class="string">"V1.2"</span>,                                       <span class="multi-line-comment">/* Version de l'application */</span>
+      ( <span class="type">T_str8</span> ) <span class="string">"Une simple application dynamique"</span>,           <span class="multi-line-comment">/* Description de l'application */</span>
+      ( <span class="type">T_str8</span> ) <span class="string">"mk_blinkLed.bmp"</span>,                            <span class="multi-line-comment">/* Nom de l'icône de l'application */</span>
+      <span class="define">K_MK_NULL</span>                                                <span class="multi-line-comment">/* Adresse d'un bitmap */</span>
+   },
+
+   <span class="multi-line-comment">/* Arguments de l'application */</span>
+   {
+      { <span class="number">0</span> }                                                    <span class="multi-line-comment">/* Chaîne contenant les arguments saisis en ligne de commande */</span>
+   }
+};
+</pre>
+
+            <p>
+               L'en-tête de l'application contient un nombre magique, les adresses et les tailles de trois structures
+               (descripteur, métadonnées et arguments de la ligne de commande) ainsi que ces structures elles-mêmes.
+            </p>
+
+            <p>Suite au chargement en mémoire de l'application, le loader vient lire cette structure de données puis
+               lance une tâche pour la démarrer.</p>
+
+            <h2 id="s6">6. Analyse du fichier généré</h2>
+
+            <p>
+               Les outils <strong>readelf</strong> et <strong>objdump</strong> permettent de vérifier et d'analyser les
+               caractéristiques d'un fichier ELF à partir des commandes ci-dessous :
+            </p>
+            <div class="table-scroll-container">
+               <table>
+                  <colgroup>
+                     <col style="width: 35%">
+                     <col style="width: 65%">
+                  </colgroup>
+                  <thead>
+                     <tr>
+                        <th>Commande</th>
+                        <th>Information affichée</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td><span class="gray">readelf -h</span></td>
+                        <td>En-tête du fichier.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">readelf -l</span></td>
+                        <td>Table des segments.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">readelf -d</span></td>
+                        <td>Table dynamique.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">readelf -r</span></td>
+                        <td>Tables de relocalisation.</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">readelf --dyn-syms</span></td>
+                        <td>Table des symboles dynamiques.</td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+            <br>
+            <p>
+               La commande <span class="bold-strong">readelf -h</span> affiche l'en-tête du fichier :
+            </p>
+            <pre class="code">
+Magic:   7f 45 4c 46 01 01 01 00 00 00 00 00 00 00 00 00
+Class:                             ELF32
+Data:                              2's complement, little endian
+Version:                           1 (current)
+OS/ABI:                            UNIX - System V
+ABI Version:                       0
+Type:                              DYN (Shared object file)
+Machine:                           ARM
+Version:                           0x1
+Entry point address:               0x14f9
+Start of program headers:          52 (bytes into file)
+Start of section headers:          72000 (bytes into file)
+Flags:                             0x5000400, Version5 EABI, hard-float ABI
+Size of this header:               52 (bytes)
+Size of program headers:           32 (bytes)
+Number of program headers:         2
+Size of section headers:           40 (bytes)
+Number of section headers:         15
+Section header string table index: 14
+</pre>
+            <br>
+            <p>
+               La commande <span class="bold-strong">readelf
+                  -l</span> affiche la table des segments et l'organisation des sections dans chaque segment :
+            </p>
+            <pre class="code">
+Elf file type is DYN (Shared object file)
+Entry point 0x14f9
+There are 2 program headers, starting at offset 52
+
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  LOAD           0x010000 0x00000000 0x00000000 0x01850 0x01850 RWE 0x10000
+  DYNAMIC        0x01045c 0x0000045c 0x0000045c 0x00070 0x00070 RW  0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .descriptor .data .dynamic .stack .got .text .rodata .dynsym .dynstr .hash .rel.dyn
+   01     .dynamic
+</pre>
+            <br>
+            <p>
+               On remarque que le fichier contient un seul segment <span class="bold-strong">PT_LOAD</span> qui regroupe
+               toutes les
+               sections, ainsi qu'un segment <span class="bold-strong">PT_DYNAMIC</span> inclus dans celui-ci.
+               <br>
+               Du fait de l'option <span class="bold-strong">max-page-size</span>, le segment <span
+                  class="bold-strong">PT_LOAD</span> est aligné sur 64 Ko. Son
+               adresse virtuelle étant nulle,
+               son offset dans le fichier doit être un multiple de 0x10000. Comme le début du fichier contient les
+               en-têtes ELF, le segment commence à la valeur 0x10000.
+            </p>
+            <p>
+               En outre, les sections <span class="bold-strong">.stack</span> et
+               <span class="bold-strong">.bss</span> étant placées avant le code, l'éditeur de liens les stocke sous
+               forme de zéros dans le fichier. De ce fait, <span class="bold-strong">FileSiz</span> est égal à <span
+                  class="bold-strong">MemSiz</span> et le loader n'a aucune zone à mettre à zéro. Le segment se termine
+               à l'adresse 0x1850, en dessous de la limite de la page.
+            </p>
+            <p>
+               La commande <span class="bold-strong">readelf -d</span> affiche la table dynamique :
+            </p>
+            <pre class="code">
+Dynamic section at offset 0x1045c contains 10 entries:
+Tag        Type                         Name/Value
+0x00000004 (HASH)                       0x1780
+0x00000005 (STRTAB)                     0x16e8
+0x00000006 (SYMTAB)                     0x1618
+0x0000000a (STRSZ)                      152 (bytes)
+0x0000000b (SYMENT)                     16 (bytes)
+0x00000011 (REL)                        0x17c8
+0x00000012 (RELSZ)                      136 (bytes)
+0x00000013 (RELENT)                     8 (bytes)
+0x6ffffffa (RELCOUNT)                   5
+0x00000000 (NULL)                       0x0
+</pre>
+            <br>
+            <p>
+               On observe que les relocalisations
+               utilisent
+               le format <span class="bold-strong">REL</span> (8 octets par entrée) et non le format <span
+                  class="bold-strong">RELA</span>.
+               La table de relocalisation occupe 136 octets, soit 17 entrées. Ces entrées peuvent être affichées avec la
+               commande <span class="bold-strong">
+                  readelf -r</span> :
+            </p>
+            <pre class="code">
+Relocation section '.rel.dyn' at offset 0x117c8 contains 17 entries:
+Offset    Info     Type             Sym.Value  Sym. Name
+0000003c  00000017 R_ARM_RELATIVE
+00000040  00000017 R_ARM_RELATIVE
+00000044  00000017 R_ARM_RELATIVE
+00000048  00000017 R_ARM_RELATIVE
+0000004c  00000017 R_ARM_RELATIVE
+00000010  00000802 R_ARM_ABS32       00000000   g_mkApplicationDynamicHeader
+00000018  00000802 R_ARM_ABS32       00000000   g_mkApplicationDynamicHeader
+00000020  00000802 R_ARM_ABS32       00000000   g_mkApplicationDynamicHeader
+0000002c  00000b02 R_ARM_ABS32       000004d0   g_mkStack
+00000034  00000902 R_ARM_ABS32       000014f9   main
+000014d0  00000315 R_ARM_GLOB_DAT    00000000   mk_utils_atoi
+000014d4  00000415 R_ARM_GLOB_DAT    00000000   mk_task_sleep
+000014d8  00000515 R_ARM_GLOB_DAT    00000000   mk_gpio_setup
+000014dc  00000615 R_ARM_GLOB_DAT    00000000   mk_application_getCmdLine
+000014e0  00000715 R_ARM_GLOB_DAT    00000000   mk_gpio_set
+000014e4  00000a15 R_ARM_GLOB_DAT    00000458   var
+000014e8  00000c15 R_ARM_GLOB_DAT    00000000   mk_application_getArgv
+</pre>
+            <br>
+            <p>
+               Le champ <span class="bold-strong">Info</span> regroupe l'index du symbole (24 bits de poids fort) et le
+               type de la relocalisation (8 bits de poids faible). </p>
+            <p>
+               Le champ <span class="bold-strong">Sym.Value</span>
+               contient la valeur du symbole. Celui-ci est obligatoirement nul pour les symboles externes. Attention
+               cependant au symbole <span class="bold-strong">g_<wbr>mk<wbr>Application<wbr>Dynamic<wbr>Header</span>
+               qui possède aussi
+               une valeur nulle car celui-ci est situé à l'adresse 0
+               de la
+               page mémoire.</p>
+            <p>Le tableau
+               ci-dessous décrit les relocalisations du programme
+               <span class="bold-strong">BlinkLed</span> :
+            </p>
+            <div class="table-scroll-container">
+               <table>
+                  <colgroup>
+                     <col style="width: 30%">
+                     <col style="width: 12%">
+                     <col style="width: 58%">
+                  </colgroup>
+                  <thead>
+                     <tr>
+                        <th>Type</th>
+                        <th>Nombre</th>
+                        <th>Emplacements corrigés</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td><span class="gray">R_ARM_RELATIVE</span></td>
+                        <td>5</td>
+                        <td>Corrige les pointeurs vers les chaînes de caractères des métadonnées de l'application (nom,
+                           auteur,
+                           version, description et icône).</td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">R_ARM_ABS32</span></td>
+                        <td>5</td>
+                        <td>Corrige les pointeurs de l'en-tête vers le descripteur, les métadonnées et les arguments,
+                           l'adresse
+                           de la pile et l'adresse de la fonction <span class="bold-strong">main</span>.
+                        </td>
+                     </tr>
+                     <tr>
+                        <td><span class="gray">R_ARM_GLOB_DAT</span></td>
+                        <td>7</td>
+                        <td>Corrige les entrées de la GOT comprenant six fonctions du noyau et la variable globale <span
+                              class="bold-strong">var</span>.</td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+            <br>
+            <p>
+               Les pointeurs contenus dans l'en-tête de l'application sont corrigés par des relocalisations de type
+               <span class="bold-strong">R_ARM_RELATIVE</span> et <span class="bold-strong">R_ARM_ABS32</span>. De ce
+               fait, l'en-tête reste valide quelle que soit la page mémoire choisie par le loader. À noter que la valeur
+               du symbole <span class="bold-strong">main</span> (0x14f9) a son bit 0 positionné. Ce bit indique une
+               fonction Thumb et il est conservé par la relocalisation, l'adresse de base étant paire.
+            </p>
+            <p>
+               Enfin, la commande <span class="bold-strong">readelf --dyn-syms</span> affiche la table des symboles :
+            </p>
+            <pre class="code">
+Symbol table '.dynsym' contains 13 entries:
+Num:    Value  Size Type    Bind   Vis      Ndx Name
+  0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND
+  1: 00000000     0 SECTION LOCAL  DEFAULT    1
+  2: 000014f8     0 SECTION LOCAL  DEFAULT    6
+  3: 00000000     0 NOTYPE  GLOBAL DEFAULT  UND mk_utils_atoi
+  4: 00000000     0 NOTYPE  GLOBAL DEFAULT  UND mk_task_sleep
+  5: 00000000     0 NOTYPE  GLOBAL DEFAULT  UND mk_gpio_setup
+  6: 00000000     0 NOTYPE  GLOBAL DEFAULT  UND mk_application_getCmdLine
+  7: 00000000     0 NOTYPE  GLOBAL DEFAULT  UND mk_gpio_set
+  8: 00000000  1108 OBJECT  GLOBAL DEFAULT    1 g_mkApplicationDynamicHeader
+  9: 000014f9   188 FUNC    GLOBAL DEFAULT    6 main
+ 10: 00000458     4 OBJECT  GLOBAL DEFAULT    2 var
+ 11: 000004d0  4096 OBJECT  GLOBAL DEFAULT    4 g_mkStack
+ 12: 00000000     0 NOTYPE  GLOBAL DEFAULT  UND mk_application_getArgv
+</pre>
+            <br>
+            <p>
+               Les six fonctions du noyau ont un index de section <span class="bold-strong">UND</span> (<span
+                  class="bold-strong">SHN_UNDEF</span>) et une liaison <span class="bold-strong">GLOBAL</span>. Elles
+               sont donc résolues par le loader dans les bibliothèques puis dans la table des symboles du noyau. À
+               l'inverse, la variable <span class="bold-strong">var</span> est définie par l'application. Son adresse
+               est calculée directement par le loader à partir de <span class="bold-strong">stValue</span> et de
+               l'adresse de base.
+            </p>
+
+            <h2 id="s7">7. Débogage</h2>
+
+            <p>
+               Le débogage d'une application chargée dynamiquement nécessite d'indiquer à GDB l'adresse à laquelle le
+               loader a placé l'application. Le fichier <span class="bold-strong">blinkLed.elf</span> étant lié à
+               l'adresse 0, cette adresse correspond à celle de la page mémoire allouée. Elle est transmise à GDB par la
+               commande <span class="bold-strong">add-symbol-file</span>, après le chargement des symboles du noyau et
+               en utilisant le preset debug. L'exemple ci-dessous montre un chargement à l'adresse 0xc13B0000 :
+            </p>
+
+            <pre class="code">
+<span class="keyword">add-symbol-file</span> ./build/debug-BlinkLed/blinkLed.elf -o 0xc13B0000
+</pre>
+
+            <h2 id="s8">8. Conclusion</h2>
+
+            <p>
+               Dans cet article nous avons vu qu'une application chargeable est un fichier <strong>ET_DYN</strong>
+               compilé
+               avec <strong>-fPIC</strong>, <strong>-mlong-calls</strong> puis lié avec <strong>-shared</strong>.
+               Le code d'une application est indépendant de sa position et celui-ci peut être chargé à n'importe
+               quelle adresse dans la mémoire sous réserve d'effectuer les relocalisations nécessaires.
+
+            </p>
+            <p>
+               Le prochain article de ce parcours est d'ailleurs consacré à cette notion. Nous verrons comment celles-ci
+               sont réalisées à partir d'exemples concrets.
+            </p>
+
+
+            <nav class="pager" aria-label="Articles voisins">
+               <a class="pager-prev" href="./elf.html"><span class="pager-label"><svg width="18" height="18"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M19 12H5M11 6l-6 6 6 6" />
+                     </svg>Précédent</span><span class="pager-title">Le format ELF32</span></a>
+               <a class="pager-next" href="../progress/progress.html"><span class="pager-label">Suivant<svg width="18"
+                        height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                     </svg></span><span class="pager-title">Relocaliser une application</span></a>
+            </nav>
+            <a class="back-link" href="./index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M19 12H5M11 6l-6 6 6 6" />
+               </svg> Retour au parcours</a>
+         </article>
+
+         <aside class="article-aside">
+            <div class="aside-card">
+               <p class="aside-title">Dans cet article</p>
+               <nav class="toc" aria-label="Sommaire">
+                  <a href="#s1">1. Présentation</a>
+                  <a href="#s2">2. Les contraintes imposées par le loader</a>
+                  <a href="#s3">3. La compilation</a>
+                  <a href="#s4">4. Le script d'édition de liens</a>
+                  <a href="#s5">5. Le descripteur d'application</a>
+                  <a href="#s6">6. Analyse du fichier généré</a>
+                  <a href="#s7">7. Débogage</a>
+                  <a href="#s8">8. Conclusion</a>
+               </nav>
+            </div>
+         </aside>
+
+      </div>
+
+   </main>
+
+   <footer class="site-footer">
+      <div class="wrap">
+         <p>La Fabrique du MCU · Copyright © 2024-2026</p>
+         <nav class="footer-nav" aria-label="Pied de page">
+            <a href="../mcu/index.html">Microcontrôleurs</a>
+            <a href="../rtos/index.html">Noyau Mk</a>
+            <!--a href="../electrique/index.html">Électronique</a-->
+            <a href="../loader/index.html">Loaders</a>
+            <a href="https://github.com/EmbSoft3" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="../contact/contact.html">Contact</a>
+         </nav>
+      </div>
+   </footer>
+</body>
+
+</html>
