@@ -409,11 +409,16 @@
          <span class="keyword">break</span>;
 
       <span class="keyword">case</span> <span class="define">K_MK_LOADER_ELF32_R_ARM_ABS32</span> :
-         <span class="function">mk_loader_elf_relocateAbs32</span> ( l_symbolEntry, p_relEntry, p_elf32Parser-&gt;<span class="field">baseAddr</span>, p_isRela );
+         <span class="multi-line-comment">/* En REL, il faut lire l'addend avant qu'il soit écrasé */</span>
+         <span class="keyword">if</span> ( p_isRela == <span class="number">0</span> )
+            p_relEntry-&gt;<span class="field">rAddend</span> = *( <span class="type">int32_t</span>* ) ( ( <span class="type">uint8_t</span>* ) p_relEntry-&gt;<span class="field">rOffset</span> + ( <span class="type">uint32_t</span> ) p_elf32Parser-&gt;<span class="field">baseAddr</span> );
+         <span class="multi-line-comment">/* S + A, avec résolution si le symbole n'est pas défini */</span>
+         l_result = <span class="function">mk_loader_elf_relocateSymbol</span> ( p_elf32Parser, p_list, l_symbolEntry, p_relEntry );
          <span class="keyword">break</span>;
 
       <span class="keyword">case</span> <span class="define">K_MK_LOADER_ELF32_R_ARM_GLOB_DAT</span> :
-         l_result = <span class="function">mk_loader_elf_relocateGlobal</span> ( p_elf32Parser, p_list, l_symbolEntry, p_relEntry );
+         <span class="multi-line-comment">/* S + A */</span>
+         l_result = <span class="function">mk_loader_elf_relocateSymbol</span> ( p_elf32Parser, p_list, l_symbolEntry, p_relEntry );
          <span class="keyword">break</span>;
 
       <span class="multi-line-comment">/* R_ARM_COPY, R_ARM_JUMP_SLOT ou autres : non supportés */</span>
@@ -439,31 +444,31 @@
                     correspondent aux pointeurs des métadonnées vers les chaînes
                     de caractères (nom, auteur, version, description et icône).
                     Si le mot situé à l'offset 0x3c contient la valeur X, il
-                    contient la valeur 0xC13B0000 + X après la relocalisation.
+                    contiendra la valeur 0xC13B0000 + X après la relocalisation.
                 </p>
                 <p>
                     La fonction correspondante est la suivante :
                 </p>
                 <pre class="code">
-static void mk_loader_elf_relocateRelative ( T_mkELF32RelAEntry* p_relEntry, T_mkAddr p_offsetAddr, uint32_t p_isRela )
+<span class="keyword">static</span> <span class="type">void</span> <span class="function">mk_loader_elf_relocateRelative</span> ( <span class="type">T_mkELF32RelAEntry</span>* p_relEntry, <span class="type">T_mkAddr</span> p_offsetAddr, <span class="type">uint32_t</span> p_isRela )
 {
-uint32_t l_base = ( uint32_t ) p_offsetAddr;
-uint32_t* l_relocationAddr = ( T_mkAddr ) ( ( uint8_t* ) p_relEntry->rOffset + l_base );
+   <span class="type">uint32_t</span> l_base = ( <span class="type">uint32_t</span> ) p_offsetAddr;
+   <span class="type">uint32_t</span>* l_relocationAddr = ( <span class="type">T_mkAddr</span> ) ( ( <span class="type">uint8_t</span>* ) p_relEntry-&gt;<span class="field">rOffset</span> + l_base );
 
-if ( p_isRela != 0 )
-{
-<span class="multi-line-comment">/* RELA : B + A */</span>
-*l_relocationAddr = ( uint32_t ) ( ( int32_t ) l_base + ( int32_t ) p_relEntry->rAddend );
-}
+   <span class="keyword">if</span> ( p_isRela != <span class="number">0</span> )
+   {
+      <span class="multi-line-comment">/* RELA : B + A */</span>
+      *l_relocationAddr = ( <span class="type">uint32_t</span> ) ( ( <span class="type">int32_t</span> ) l_base + ( <span class="type">int32_t</span> ) p_relEntry-&gt;<span class="field">rAddend</span> );
+   }
 
-else
-{
-<span class="multi-line-comment">/* REL : B + (*addr) */</span>
-*l_relocationAddr = ( uint32_t ) ( ( int32_t ) l_base + ( int32_t ) ( *l_relocationAddr ) );
-}
+   <span class="keyword">else</span>
+   {
+      <span class="multi-line-comment">/* REL : B + (*addr) */</span>
+      *l_relocationAddr = ( <span class="type">uint32_t</span> ) ( ( <span class="type">int32_t</span> ) l_base + ( <span class="type">int32_t</span> ) ( *l_relocationAddr ) );
+   }
 
-<span class="multi-line-comment">/* Retour */</span>
-return;
+   <span class="multi-line-comment">/* Retour */</span>
+   <span class="keyword">return</span>;
 }
 </pre>
 
