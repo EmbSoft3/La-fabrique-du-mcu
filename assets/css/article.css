@@ -520,6 +520,8 @@ html {
    scrollbar-width: thin;
    tab-size: 3;
    white-space: pre;
+   font-variant-ligatures: none;
+   font-feature-settings: "liga" 0, "calt" 0;
 }
 
 .code .multi-line-comment {

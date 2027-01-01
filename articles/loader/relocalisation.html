@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Relocaliser une application avec le loader de Mk : table dynamique, tables REL et RELA, R_ARM_RELATIVE, R_ARM_ABS32 et R_ARM_GLOB_DAT illustrés avec BlinkLed.">
+    <title>Relocaliser une application | La Fabrique du MCU</title>
+    <link rel="icon" type="image/png" href="../../favicon.png">
+    <link rel="preload" href="../../assets/fonts/NotoColorEmoji-Regular.woff2"
+        as="font" type="font/woff2" crossorigin>
+    <link rel="canonical"
+        href="https://lafabriquedumcu.com/articles/loader/relocalisation.html">
+    <link href="../../assets/css/fonts.css" rel="stylesheet">
+    <link href="../../assets/css/home.css" rel="stylesheet">
+    <link href="../../assets/css/parcours.css" rel="stylesheet">
+    <link href="../../assets/css/article.css" rel="stylesheet">
+</head>
+
+<body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+    <header class="site-header">
+        <div class="wrap">
+            <a class="logo" href="../../index.html">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                    stroke="#2bbc8a" stroke-width="2" aria-hidden="true">
+                    <rect x="6" y="6" width="12" height="12" rx="1" />
+                    <path
+                        d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+                </svg>
+                La Fabrique du MCU
+            </a>
+            <nav class="site-nav" aria-label="Navigation principale">
+                <a href="../mcu/index.html">Microcontrôleurs</a>
+                <a href="../rtos/index.html">Noyau Mk</a>
+                <!--a href="../electrique/index.html">Électronique</a-->
+                <a href="../loader/index.html" aria-current="true">Loaders</a>
+                <a href="https://github.com/EmbSoft3" target="_blank"
+                    rel="noopener noreferrer">GitHub</a>
+                <a href="../contact/contact.html">Contact</a>
+                <a class="search-link" href="../rtos/api.html"
+                    aria-label="Rechercher dans la documentation">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="#2bbc8a" stroke-width="2" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="M20 20l-4-4" />
+                    </svg>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="contenu">
+
+        <section class="wrap article-head" aria-labelledby="titre-article">
+            <nav class="crumb" aria-label="Fil d'Ariane"><a
+                    href="../../index.html">Accueil</a> › <a
+                    href="./index.html">Le
+                    chargement dynamique de code</a> › <span
+                    aria-current="page">Relocaliser une application</span>
+            </nav>
+            <h1 id="titre-article">Relocaliser une application</h1>
+        </section>
+
+        <div class="wrap article-layout">
+
+            <article class="article-body">
+                <p>
+                    Suite aux articles précédents, nous savons qu'une
+                    application externe chargée en mémoire RAM ne peut pas être
+                    exécutée sans effectuer un certain nombre de corrections
+                    dans la mémoire. Les adresses de l'application ayant été
+                    calculées à partir d'une valeur par défaut définie au moment
+                    de la compilation, l'exécution du programme reste impossible
+                    tant que celles-ci n'ont pas été adaptées à l'adresse de
+                    chargement du programme. Il est donc de la responsabilité du
+                    loader de les corriger en relocalisant l'ensemble du
+                    programme.
+                </p>
+                <p>
+                    Cet article présente donc ce mécanisme en s'appuyant sur les
+                    relocalisations del'application BlinkLed de l'article
+                    précédent</a>.
+                </p>
+
+                <h2 id="s1">1. Présentation</h2>
+
+                <p>
+                    À l'issue de la copie de ces segments, l'image de BlinkLed
+                    est présente dans une page mémoire de 64 Kio. L'adresse de
+                    cette page, appelée <span class="bold-strong">adresse de
+                        base</span>, n'est connue qu'au moment du chargement.
+                    Une valeur comme <span class="bold-strong">0x14f9</span>,
+                    qui est l'adresse de la fonction <span
+                        class="bold-strong">main</span>
+                    dans le fichier n'est donc plus valide.
+                </p>
+                <p>
+                    La <span class="bold-strong">relocalisation</span> consiste
+                    à corriger chacune de ces valeurs. La liste des emplacements
+                    à modifier est préparée par l'éditeur de liens et
+                    enregistrée dans le fichier ELF. De ce fait, le travail du
+                    loader est limité et celui-ci n'a pas à analyser l'entièreté
+                    des instructions du programme pour le corriger.
+                </p>
+                <p>
+                    Dans la suite de cet article, nous considérerons que
+                    l'adresse de base où sera
+                    chargé l'application sera <span
+                        class="bold-strong">0xC13B0000</span>.
+                </p>
+
+                <h2 id="s2">2. Le principe de la relocalisation</h2>
+
+                <p>
+                    Chaque entrée d'une table de relocalisation désigne un
+                    emplacement, un type et éventuellement un symbole. Le calcul
+                    à réaliser dépend du type de la relocalisation et fait
+                    intervenir les termes
+                    suivants :
+                </p>
+                <div class="table-scroll-container">
+                    <table>
+                        <colgroup>
+                            <col style="width: 15%">
+                            <col style="width: 85%">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>Terme</th>
+                                <th>Signification</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>B</td>
+                                <td>Adresse de base de l'application (ou de la
+                                    bibliothèque).</td>
+                            </tr>
+                            <tr>
+                                <td>S</td>
+                                <td>Adresse ou valeur du symbole désigné par la
+                                    relocalisation.</td>
+                            </tr>
+                            <tr>
+                                <td>A</td>
+                                <td>Addend, c'est-à-dire la constante à ajouter
+                                    au résultat.</td>
+                            </tr>
+                            <tr>
+                                <td>P</td>
+                                <td>Emplacement à corriger, égal à B + rOffset.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    À noter que le champ <span
+                        class="bold-strong">rOffset</span> est relatif au début
+                    du programme. L'adresse de base doit donc lui être ajoutée
+                    avant toute lecture ou écriture.
+                </p>
+
+                <h2 id="s3">3. La table dynamique</h2>
+
+                <p>
+                    Le loader localise les tables de relocalisation grâce au
+                    segment <span class="bold-strong">PT_DYNAMIC</span>.
+                    Celui-ci contient une suite de couples (tag, valeur)
+                    terminée par le tag <span
+                        class="bold-strong">DT_NULL</span>. Les entrées utiles à
+                    la
+                    relocalisation sont les suivantes :
+                </p>
+                <div class="table-scroll-container">
+                    <table>
+                        <colgroup>
+                            <col style="width: 22%">
+                            <col style="width: 23%">
+                            <col style="width: 55%">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>Tag</th>
+                                <th>Valeur pour BlinkLed</th>
+                                <th>Rôle</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>DT_HASH</td>
+                                <td>0x1780</td>
+                                <td>Table de hachage.</td>
+                            </tr>
+                            <tr>
+                                <td>DT_SYMTAB</td>
+                                <td>0x1618</td>
+                                <td>Table des symboles.</td>
+                            </tr>
+                            <tr>
+                                <td>DT_STRTAB</td>
+                                <td>0x16e8</td>
+                                <td>Noms des symboles.</td>
+                            </tr>
+                            <tr>
+                                <td>DT_REL</td>
+                                <td>0x17c8</td>
+                                <td>Adresse de la table de relocalisation.</td>
+                            </tr>
+                            <tr>
+                                <td>DT_RELSZ</td>
+                                <td>136</td>
+                                <td>Taille de la table en octets.</td>
+                            </tr>
+                            <tr>
+                                <td>DT_RELENT</td>
+                                <td>8</td>
+                                <td>Taille d'une entrée.</td>
+                            </tr>
+                            <tr>
+                                <td>DT_RELA</td>
+                                <td>Non présent</td>
+                                <td>Adresse de la table de relocalisation avec
+                                    Addend.</td>
+                            </tr>
+                            <tr>
+                                <td>DT_RELASZ</td>
+                                <td>Non présent</td>
+                                <td>Taille de la table avec Addend en octets.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>DT_RELAENT</td>
+                                <td>Non présent</td>
+                                <td>Taille d'une entrée.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    Les adresses de ce tableau sont elles aussi relatives au
+                    début du programme. Les tags supérieurs à <span
+                        class="bold-strong">DT_BIND_NOW</span> (24) sont
+                    ignorés, ce qui est le cas de <span
+                        class="bold-strong">DT_RELCOUNT</span>. Le loader ne
+                    sépare donc pas les relocalisations relatives des autres et
+                    détermine le traitement entrée par entrée. L'extrait
+                    ci-dessous montre la phase de vérification des entrées de
+                    relocalisation de la table dynamique puis le lancement des
+                    séquences de relocalisation :
+                </p>
+                <pre class="code">
+<span class="keyword">static</span> <span class="type">T_mkCode</span> <span class="function">mk_loader_elf_relocateSymbols</span> ( <span class="type">T_mkELF32FileParser</span>* p_elf32Parser, <span class="type">T_mkExternalLibrariesList</span>* p_list )
+{
+   <span class="type">T_mkCode</span> l_result = <span class="define">K_MK_OK</span>;
+   <span class="type">T_mkELF32DynamicTableEntry</span>* l_dyn = p_elf32Parser-&gt;<span class="field">dynTable</span>.<span class="field">entry</span>;
+
+   <span class="multi-line-comment">/* La table des symboles et celle des noms sont obligatoires */</span>
+   <span class="keyword">if</span> ( ( l_dyn[ <span class="define">K_MK_LOADER_ELF32_DT_SYMTAB</span> ].<span class="field">dTag</span> == <span class="number">0</span> ) || ( l_dyn[ <span class="define">K_MK_LOADER_ELF32_DT_STRTAB</span> ].<span class="field">dTag</span> == <span class="number">0</span> ) )
+   {
+      <span class="keyword">return</span> ( <span class="define">K_MK_ERROR_CORRUPTED</span> );
+   }
+
+   <span class="multi-line-comment">/* Relocalisations avec addend (RELA) */</span>
+   <span class="keyword">if</span> ( l_dyn[ <span class="define">K_MK_LOADER_ELF32_DT_RELA</span> ].<span class="field">dTag</span> != <span class="number">0</span> )
+   {
+      <span class="keyword">if</span> ( ( l_dyn[ <span class="define">K_MK_LOADER_ELF32_DT_RELASZ</span> ].<span class="field">dTag</span> != <span class="number">0</span> ) &amp;&amp;
+           ( l_dyn[ <span class="define">K_MK_LOADER_ELF32_DT_RELAENT</span> ].<span class="field">dField</span>.<span class="field">dVal</span> == <span class="define">K_MK_LOADER_ELF32_RELA_ENTRY_SIZE</span> ) )
+      {
+         l_result = <span class="function">mk_loader_elf_relocate</span> ( p_elf32Parser, p_list, <span class="define">K_MK_LOADER_ELF32_DT_RELA</span> );
+      }
+      <span class="keyword">else</span>
+      {
+         l_result = <span class="define">K_MK_ERROR_CORRUPTED</span>;
+      }
+   }
+
+   <span class="multi-line-comment">/* Relocalisations sans addend (REL) */</span>
+   <span class="keyword">if</span> ( ( l_result == <span class="define">K_MK_OK</span> ) &amp;&amp; ( l_dyn[ <span class="define">K_MK_LOADER_ELF32_DT_REL</span> ].<span class="field">dTag</span> != <span class="number">0</span> ) )
+   {
+      <span class="keyword">if</span> ( ( l_dyn[ <span class="define">K_MK_LOADER_ELF32_DT_RELSZ</span> ].<span class="field">dTag</span> != <span class="number">0</span> ) &amp;&amp;
+           ( l_dyn[ <span class="define">K_MK_LOADER_ELF32_DT_RELENT</span> ].<span class="field">dField</span>.<span class="field">dVal</span> == <span class="define">K_MK_LOADER_ELF32_REL_ENTRY_SIZE</span> ) )
+      {
+         l_result = <span class="function">mk_loader_elf_relocate</span> ( p_elf32Parser, p_list, <span class="define">K_MK_LOADER_ELF32_DT_REL</span> );
+      }
+      <span class="keyword">else</span>
+      {
+         l_result = <span class="define">K_MK_ERROR_CORRUPTED</span>;
+      }
+   }
+
+   <span class="keyword">return</span> ( l_result );
+}
+</pre>
+
+                <h2 id="s4">4. Les tables REL et RELA</h2>
+
+                <p>
+                    Le format ELF définit deux types de tables. Le format <span
+                        class="bold-strong">REL</span> occupe 8 octets par
+                    entrée et l'addend est stocké à l'emplacement à corriger. Le
+                    format <span class="bold-strong">RELA</span> occupe 12
+                    octets et l'addend est contenu dans le champ rAddend. Les
+                    structures correspondantes sont les suivantes :
+                </p>
+                <pre class="code">
+<span class="keyword">typedef</span> <span class="keyword">struct</span> {
+    <span class="type">uint32_t</span> rOffset; <span class="multi-line-comment">/* Emplacement à corriger /</span>
+    <span class="type">uint32_t</span> rInfo;   <span class="multi-line-comment">/* Index du symbole et type */</span>
+} Elf32_Rel;
+
+<span class="keyword">typedef</span> <span class="keyword">struct</span> {
+    <span class="type">uint32_t</span> rOffset;
+    <span class="type">uint32_t</span> rInfo;
+    <span class="type">int32_t</span>  rAddend; <span class="multi-line-comment">/* Addend explicite */</span>
+} Elf32_Rela;
+</pre>
+                <p>
+                    Le type est contenu dans les 8 bits de poids faible de <span
+                        class="bold-strong">rInfo</span> et l'index du symbole
+                    dans les 24 bits de poids fort. Par exemple, la valeur
+                    0x00000315 désigne le symbole d'index 3 (<span
+                        class="bold-strong">mk_utils_atoi</span>) et
+                    le type 21 (<span
+                        class="bold-strong">R_ARM_GLOB_DAT</span>).
+                </p>
+                <p>
+
+                    La
+                    fonction
+                    <span class="bold-strong">mk_loader_elf_relocate</span>
+                    vérifie que la taille de la table
+                    est un multiple de la taille d'une entrée. Elle copie
+                    ensuite chaque entrée dans une
+                    structure <span class="bold-strong">Elf32_Rela</span> puis
+                    relocalise le symbole en fonction de son type. L'extrait
+                    ci-dessous montre ce mécanisme :
+                </p>
+                <pre class="code">
+<span class="multi-line-comment">/* Pour le nombre d'entrées dans la table de relocalisation */</span>
+<span class="keyword">for</span> ( l_counter = <span class="number">0</span> ; ( l_counter &lt; l_entryNumber ) &amp;&amp; ( l_result == <span class="define">K_MK_OK</span> ) ; l_counter++ )
+{
+   <span class="multi-line-comment">/* Récupération du contenu d'une entrée */</span>
+   <span class="function">_copy</span> ( &amp;l_relEntry, ( <span class="type">T_mkAddr</span> ) ( ( <span class="type">uint8_t</span>* ) l_relTableAddr +
+         ( <span class="type">uint32_t</span> ) p_elf32Parser-&gt;<span class="field">baseAddr</span> + ( <span class="type">uint32_t</span> ) ( l_counter * l_relTableEntrySize ) ), l_relTableEntrySize );
+
+   <span class="multi-line-comment">/* Si l'entrée est de type DT_REL */</span>
+   <span class="keyword">if</span> ( l_relTableEntrySize == <span class="define">K_MK_LOADER_ELF32_RELOCATION_ENTRY_SIZE</span> )
+   {
+      <span class="multi-line-comment">/* L'entrée ne possède pas d'addend */</span>
+      l_relEntry.<span class="field">rAddend</span> = <span class="number">0</span>;
+      l_isRela = <span class="number">0</span>;
+   }
+
+   <span class="multi-line-comment">/* Sinon */</span>
+   <span class="keyword">else</span>
+   {
+      l_isRela = <span class="number">1</span>;
+   }
+
+   <span class="multi-line-comment">/* Réalisation de la relocalisation du symbole */</span>
+   l_result = <span class="function">mk_loader_elf_relocateByType</span> ( 
+        p_elf32Parser, p_list, &amp;l_relEntry, l_isRela );
+}
+</pre>
+                <p>
+                    Une entrée <span class="bold-strong">REL</span> ne possédant
+                    pas d'addend, le champ <span
+                        class="bold-strong">rAddend</span>
+                    est mis à zéro et l'indicateur
+                    <span class="bold-strong">l_isRela</span> est positionné à
+                    0 pour distinguer les deux types de relocalisation, l'addend
+                    étant lu à l'emplacement à
+                    corriger pour <span class="bold-strong">REL</span> et dans
+                    le champ
+                    <span class="bold-strong">rAddend</span> pour <span
+                        class="bold-strong">RELA</span>.
+                </p>
+                <p>
+                    La fonction
+                    <span
+                        class="bold-strong">mk_loader_elf_relocateByType</span>
+                    est ensuite déclenchée pour aiguiller chaque entrée de
+                    relocalisation à la bonne fonction de traitement selon
+                    son type :
+                </p>
+
+                <pre class="code">
+<span class="keyword">static</span> <span class="type">T_mkCode</span> <span class="function">mk_loader_elf_relocateByType</span> ( <span class="type">T_mkELF32FileParser</span>* p_elf32Parser, <span class="type">T_mkExternalLibrariesList</span>* p_list,
+                                                <span class="type">T_mkELF32RelAEntry</span>* p_relEntry, <span class="type">uint32_t</span> p_isRela )
+{
+   <span class="type">T_mkCode</span> l_result = <span class="define">K_MK_OK</span>;
+
+   <span class="multi-line-comment">/* rInfo contient le type et l'index du symbole */</span>
+   <span class="type">uint32_t</span> l_relType = p_relEntry-&gt;<span class="field">rInfo</span> &amp; <span class="number">0xFF</span>;
+   <span class="type">uint32_t</span> l_symbIndex = p_relEntry-&gt;<span class="field">rInfo</span> &gt;&gt; <span class="number">8</span>;
+
+   <span class="multi-line-comment">/* Récupération de l'entrée dans la table des symboles */</span>
+   <span class="type">T_mkELF32SymbolTableEntry</span>* l_symbolEntry = ( <span class="type">T_mkAddr</span> ) ( ( <span class="type">uint8_t</span>* ) p_elf32Parser-&gt;<span class="field">dynTable</span>.<span class="field">entry</span>[ <span class="define">K_MK_LOADER_ELF32_DT_SYMTAB</span> ].<span class="field">dField</span>.<span class="field">dAddr</span> +
+         ( <span class="type">uint32_t</span> ) p_elf32Parser-&gt;<span class="field">baseAddr</span> + ( l_symbIndex * <span class="define">K_MK_LOADER_ELF32_SYMBOLTABLE_ENTRY_SIZE</span> ) );
+
+   <span class="keyword">switch</span> ( l_relType )
+   {
+      <span class="keyword">case</span> <span class="define">K_MK_LOADER_ELF32_R_ARM_RELATIVE</span> :
+         <span class="function">mk_loader_elf_relocateRelative</span> ( p_relEntry, p_elf32Parser-&gt;<span class="field">baseAddr</span>, p_isRela );
+         <span class="keyword">break</span>;
+
+      <span class="keyword">case</span> <span class="define">K_MK_LOADER_ELF32_R_ARM_ABS32</span> :
+         <span class="function">mk_loader_elf_relocateAbs32</span> ( l_symbolEntry, p_relEntry, p_elf32Parser-&gt;<span class="field">baseAddr</span>, p_isRela );
+         <span class="keyword">break</span>;
+
+      <span class="keyword">case</span> <span class="define">K_MK_LOADER_ELF32_R_ARM_GLOB_DAT</span> :
+         l_result = <span class="function">mk_loader_elf_relocateGlobal</span> ( p_elf32Parser, p_list, l_symbolEntry, p_relEntry );
+         <span class="keyword">break</span>;
+
+      <span class="multi-line-comment">/* R_ARM_COPY, R_ARM_JUMP_SLOT ou autres : non supportés */</span>
+      <span class="keyword">default</span> :
+         l_result = <span class="define">K_MK_ERROR_UNRESOLVED</span>;
+         <span class="keyword">break</span>;
+   }
+
+   <span class="keyword">return</span> ( l_result );
+}
+</pre>
+
+                <h2 id="s5">5. La relocalisation R_ARM_RELATIVE</h2>
+
+                <p>
+                    Ce type est le plus simple car il n'utilise aucun symbole.
+                    L'adresse de base est ajoutée à la valeur déjà présente à
+                    l'emplacement à corriger, soit <span class="bold-strong">B +
+                        A</span>.
+                </p>
+                <p>
+                    BlinkLed en contient 5, aux offsets 0x3c à 0x4c. Elles
+                    correspondent aux pointeurs des métadonnées vers les chaînes
+                    de caractères (nom, auteur, version, description et icône).
+                    Si le mot situé à l'offset 0x3c contient la valeur X, il
+                    contient la valeur 0xC13B0000 + X après la relocalisation.
+                </p>
+                <p>
+                    La fonction correspondante est la suivante :
+                </p>
+                <pre class="code">
+static void mk_loader_elf_relocateRelative ( T_mkELF32RelAEntry* p_relEntry, T_mkAddr p_offsetAddr, uint32_t p_isRela )
+{
+uint32_t l_base = ( uint32_t ) p_offsetAddr;
+uint32_t* l_relocationAddr = ( T_mkAddr ) ( ( uint8_t* ) p_relEntry->rOffset + l_base );
+
+if ( p_isRela != 0 )
+{
+<span class="multi-line-comment">/* RELA : B + A */</span>
+*l_relocationAddr = ( uint32_t ) ( ( int32_t ) l_base + ( int32_t ) p_relEntry->rAddend );
+}
+
+else
+{
+<span class="multi-line-comment">/* REL : B + (*addr) */</span>
+*l_relocationAddr = ( uint32_t ) ( ( int32_t ) l_base + ( int32_t ) ( *l_relocationAddr ) );
+}
+
+<span class="multi-line-comment">/* Retour */</span>
+return;
+}
+</pre>
+
+                <h2 id="s6">6. La relocalisation R_ARM_ABS32</h2>
+
+                <p>
+                    La relocalisation <span
+                        class="bold-strong">R_ARM_ABS32</span> ajoute à l'addend
+                    l'adresse d'un symbole, soit <span class="bold-strong">S +
+                        A</span>. Le symbole étant défini par l'application, S
+                    est égal à B + stValue. Les 5 entrées de BlinkLed corrigent
+                    l'en-tête et le descripteur de l'application :
+                </p>
+                <div class="table-scroll-container">
+                    <table>
+                        <colgroup>
+                            <col style="width: 10%">
+                            <col style="width: 37%">
+                            <col style="width: 11%">
+                            <col style="width: 21%">
+                            <col style="width: 21%">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>Offset</th>
+                                <th>Champ</th>
+                                <th>A</th>
+                                <th>stValue</th>
+                                <th>Résultat</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>0x10</td>
+                                <td>Adresse du descripteur</td>
+                                <td>0x28</td>
+                                <td>0x0</td>
+                                <td>0xC13B0028</td>
+                            </tr>
+                            <tr>
+                                <td>0x18</td>
+                                <td>Adresse des métadonnées</td>
+                                <td>0x3C</td>
+                                <td>0x0</td>
+                                <td>0xC13B003C</td>
+                            </tr>
+                            <tr>
+                                <td>0x20</td>
+                                <td>Adresse des arguments</td>
+                                <td>0x54</td>
+                                <td>0x0</td>
+                                <td>0xC13B0054</td>
+                            </tr>
+                            <tr>
+                                <td>0x2c</td>
+                                <td>Pile (g_mkStack)</td>
+                                <td>0</td>
+                                <td>0x4d0</td>
+                                <td>0xC13B04D0</td>
+                            </tr>
+                            <tr>
+                                <td>0x34</td>
+                                <td>Point d'entrée (main)</td>
+                                <td>0</td>
+                                <td>0x14f9</td>
+                                <td>0xC13B14F9</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    [À VÉRIFIER : les addends 0x28, 0x3C et 0x54 sont déduits de
+                    la taille des structures. Les confirmer avec
+                    arm-none-eabi-objdump -s -j .descriptor blinkLed.elf]
+                </p>
+                <p>
+                    Le bit 0 de l'adresse de main reste positionné après la
+                    correction, l'adresse de base étant paire. L'état <span
+                        class="bold-strong">Thumb</span> est donc conservé lors
+                    du branchement.
+                </p>
+                <p>
+                    Le calcul est réalisé par la fonction <span
+                        class="bold-strong">mk_loader_elf_relocateAbs32</span> :
+                </p>
+                <pre class="code">
+static void mk_loader_elf_relocateAbs32 ( T_mkELF32SymbolTableEntry* p_symbolEntry, T_mkELF32RelAEntry* p_relEntry, T_mkAddr p_offsetAddr, uint32_t p_isRela )
+{
+uint32_t l_base = ( uint32_t ) p_offsetAddr;
+uint32_t l_sym = ( uint32_t ) p_symbolEntry->stValue;
+uint32_t* l_relocationAddr = ( T_mkAddr ) ( ( uint8_t* ) p_relEntry->rOffset + l_base );
+
+if ( p_isRela != 0 )
+{
+<span class="multi-line-comment">/* RELA : S + B + A */</span>
+*l_relocationAddr = ( uint32_t ) ( ( int32_t ) l_sym + ( int32_t ) l_base + ( int32_t ) p_relEntry->rAddend );
+}
+
+else
+{
+<span class="multi-line-comment">/* REL : S + B + (*addr) */</span>
+*l_relocationAddr = ( uint32_t ) ( ( int32_t ) l_sym + ( int32_t ) l_base + ( int32_t ) ( *l_relocationAddr ) );
+}
+
+<span class="multi-line-comment">/* Retour */</span>
+return;
+}
+</pre>
+                <div class="warning">
+                    <p class="warning-logo">⚠️</p>
+                    <p>Cette fonction ne consulte pas le champ <span
+                            class="bold-strong">stShndx</span>. Une
+                        relocalisation R_ARM_ABS32 visant un symbole non défini,
+                        par exemple un tableau global de pointeurs vers des
+                        fonctions du noyau, produit l'adresse de base au lieu de
+                        l'adresse de la fonction. Aucune erreur n'est retournée.
+                    </p>
+                </div>
+
+                <h2 id="s7">7. La relocalisation R_ARM_GLOB_DAT</h2>
+
+                <p>
+                    La relocalisation <span
+                        class="bold-strong">R_ARM_GLOB_DAT</span> écrit
+                    l'adresse d'un symbole dans une entrée de la <span
+                        class="bold-strong">GOT</span>. Contrairement aux types
+                    précédents, la valeur initiale de l'emplacement n'est pas
+                    conservée. BlinkLed contient 7 entrées de ce type :
+                </p>
+                <div class="table-scroll-container">
+                    <table>
+                        <colgroup>
+                            <col style="width: 20%">
+                            <col style="width: 45%">
+                            <col style="width: 35%">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>Offset</th>
+                                <th>Symbole</th>
+                                <th>Origine de l'adresse</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>0x14d0</td>
+                                <td>mk_utils_atoi</td>
+                                <td>Noyau</td>
+                            </tr>
+                            <tr>
+                                <td>0x14d4</td>
+                                <td>mk_task_sleep</td>
+                                <td>Noyau</td>
+                            </tr>
+                            <tr>
+                                <td>0x14d8</td>
+                                <td>mk_gpio_setup</td>
+                                <td>Noyau</td>
+                            </tr>
+                            <tr>
+                                <td>0x14dc</td>
+                                <td>mk_application_getCmdLine</td>
+                                <td>Noyau</td>
+                            </tr>
+                            <tr>
+                                <td>0x14e0</td>
+                                <td>mk_gpio_set</td>
+                                <td>Noyau</td>
+                            </tr>
+                            <tr>
+                                <td>0x14e4</td>
+                                <td>var</td>
+                                <td>Application (0xC13B0458)</td>
+                            </tr>
+                            <tr>
+                                <td>0x14e8</td>
+                                <td>mk_application_getArgv</td>
+                                <td>Noyau</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    La variable var est définie par l'application et son adresse
+                    est obtenue par une simple addition. Les six autres symboles
+                    possèdent un index de section <span
+                        class="bold-strong">SHN_UNDEF</span>. Leur adresse est
+                    recherchée dans les bibliothèques externes puis dans la
+                    table des symboles du noyau. Pour un symbole du noyau, cette
+                    adresse est absolue et l'adresse de base ne lui est donc pas
+                    ajoutée. Le mécanisme de recherche fait l'objet de l'article
+                    suivant.
+                </p>
+                <p>
+                    L'extrait ci-dessous de la fonction <span
+                        class="bold-strong">mk_loader_elf_relocateGlobal</span>
+                    montre la distinction entre les deux cas :
+                </p>
+                <pre class="code">
+<span class="multi-line-comment">/* Si le symbole peut être résolue sans ressource complémentaire */</span>
+if ( p_symbolEntry->stShndx != K_MK_LOADER_ELF32_SHN_UNDEF )
+{
+*l_relocationAddr = ( uint32_t ) ( ( int32_t ) ( uint32_t ) p_symbolEntry->stValue + ( int32_t ) l_base + ( int32_t ) p_relEntry->rAddend );
+}
+
+<span class="multi-line-comment">/* Sinon /</span>
+else
+{
+<span class="multi-line-comment">/ Récupération de la valeur de l'attribut de binding */</span>
+l_bindType = ( ( p_symbolEntry->stInfo >> 4 ) & 0xF );
+
+<span class="multi-line-comment">/* Si le symbole est de type GLOBAL ou WEAK /</span>
+if ( ( l_bindType == K_MK_LOADER_ELF32_STB_GLOBAL ) || ( l_bindType == K_MK_LOADER_ELF32_STB_WEAK ) )
+{
+<span class="multi-line-comment">/ Détermination de l'adresse de la section .strname /</span>
+l_strtab = ( uint8_t ) p_elf32Parser->dynTable.entry[ K_MK_LOADER_ELF32_DT_STRTAB ].dField.dAddr + l_base;
+
+<span class="multi-line-comment">/* Résolution de l'adresse du symbole en utilisant la table des symboles du système ou une bibliothèque externe. */</span>
+l_result = mk_loader_elf_resolveExternalSymbols ( p_elf32Parser, p_list, ( T_str8 ) &l_strtab [ p_symbolEntry->stName ], l_relocationAddr );
+
+<span class="multi-line-comment">/* Si aucune erreur ne s'est produite /</span>
+if ( l_result == K_MK_OK )
+{
+<span class="multi-line-comment">/ Relocalisation de l'adresse du symbole */</span>
+*l_relocationAddr = ( uint32_t ) ( ( int32_t ) *l_relocationAddr + ( int32_t ) p_relEntry->rAddend );
+}
+
+<span class="multi-line-comment">/* Sinon /</span>
+else
+{
+<span class="multi-line-comment">/ Ne rien faire */</span>
+}
+}
+
+<span class="multi-line-comment">/* Sinon /</span>
+else
+{
+<span class="multi-line-comment">/ L'opération n'est pas supportée pas le système */</span>
+l_result = K_MK_ERROR_UNRESOLVED;
+}
+}
+</pre>
+                <p>
+                    La figure ci-dessous résume l'état de la page mémoire avant
+                    et après la relocalisation :
+                </p>
+                <p>
+                    [FIGURE 1 : page mémoire de BlinkLed avant et après
+                    relocalisation, avec l'en-tête, la GOT et un symbole du
+                    noyau]
+                </p>
+                <div class="comment">
+                    <p class="comment-logo">💬</p>
+                    <p>Les instructions de la section <span
+                            class="bold-strong">.text</span> ne sont jamais
+                        modifiées. Le code localise la GOT relativement au
+                        compteur de programme et seul le contenu de cette table
+                        change d'un chargement à l'autre.</p>
+                </div>
+
+                <h2 id="s8">8. Les limites du système</h2>
+
+                <p>
+                    La fonction de relocalisation supporte trois types. Tout
+                    autre type rencontré dans la table DT_REL ou DT_RELA, comme
+                    <span class="bold-strong">R_ARM_COPY</span>, provoque le
+                    retour de l'erreur <span
+                        class="bold-strong">K_MK_ERROR_UNRESOLVED</span>.
+                </p>
+                <div class="warning">
+                    <p class="warning-logo">⚠️</p>
+                    <p>La table <span class="bold-strong">DT_JMPREL</span>, qui
+                        regroupe habituellement les relocalisations <span
+                            class="bold-strong">R_ARM_JUMP_SLOT</span> de la
+                        PLT, n'est pas lue par le loader. Une application
+                        compilée sans -mlong-calls peut donc être chargée sans
+                        erreur, puis échouer au premier appel d'une fonction
+                        externe.</p>
+                </div>
+                <p>
+                    Les autres limites relevées dans le code sont les suivantes
+                    :
+                </p>
+                <ul>
+                    <li><span class="gray">✔</span> L'adresse d'un symbole
+                        trouvé dans une bibliothèque partagée est sa valeur
+                        <span class="bold-strong">stValue</span>, sans ajout de
+                        l'adresse de base de la bibliothèque.
+                    </li>
+                    <li><span class="gray">✔</span> Le champ <span
+                            class="bold-strong">rOffset</span> n'est pas
+                        contrôlé. Un fichier corrompu peut donc provoquer une
+                        écriture en dehors de la page de l'application.</li>
+                </ul>
+
+                <h2 id="s9">9. Vérification avec GDB</h2>
+
+                <p>
+                    Le résultat des relocalisations peut être observé avec <span
+                        class="bold-strong">GDB</span> en lisant la page mémoire
+                    après le chargement. Les commandes ci-dessous affichent
+                    l'en-tête de l'application puis la GOT :
+                </p>
+                <pre class="code">
+<span class="multi-line-comment">/* En-tête et descripteur /</span>
+x/21wx 0xc13B0000
+<span class="multi-line-comment">/ Entrées de la GOT */</span>
+x/7wx 0xc13B14d0
+</pre>
+                <p>
+                    La première commande doit faire apparaître des adresses
+                    situées dans la page. La seconde affiche six adresses
+                    appartenant au noyau et une adresse appartenant à la page
+                    (var).
+                </p>
+
+                <h2 id="s10">10. Conclusion</h2>
+
+                <p>
+                    La relocalisation permet d'exécuter une application à une
+                    adresse qui n'était pas connue lors de l'édition de liens.
+                    Les points à retenir sont les suivants :
+                </p>
+                <ul>
+                    <li><span class="gray">✔</span> La table dynamique indique
+                        au loader où se trouvent les symboles et les
+                        relocalisations.</li>
+                    <li><span class="gray">✔</span> <span
+                            class="bold-strong">R_ARM_RELATIVE</span> et <span
+                            class="bold-strong">R_ARM_ABS32</span> corrigent des
+                        pointeurs internes au programme.</li>
+                    <li><span class="gray">✔</span> <span
+                            class="bold-strong">R_ARM_GLOB_DAT</span> remplit la
+                        GOT avec l'adresse des symboles.</li>
+                    <li><span class="gray">✔</span> Les autres types ne sont pas
+                        supportés et la table DT_JMPREL est ignorée.</li>
+                </ul>
+                <p>
+                    Il reste à déterminer comment le loader retrouve l'adresse
+                    d'une fonction comme mk_utils_atoi à partir de son seul nom.
+                    La résolution des symboles externes est le sujet du prochain
+                    article.
+                </p>
+
+                <nav class="pager" aria-label="Articles voisins">
+                    <a class="pager-prev" href="./compilation.html"><span
+                            class="pager-label"><svg width="18" height="18"
+                                viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2"
+                                aria-hidden="true">
+                                <path d="M19 12H5M11 6l-6 6 6 6" />
+                            </svg>Précédent</span><span
+                            class="pager-title">Compiler une application
+                            chargeable</span></a>
+                    <a class="pager-next" href="../progress/progress.html"><span
+                            class="pager-label">Suivant<svg width="18"
+                                height="18" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2"
+                                aria-hidden="true">
+                                <path d="M5 12h14M13 6l6 6-6 6" />
+                            </svg></span><span class="pager-title">Résoudre les
+                            symboles externes</span></a>
+                </nav>
+                <a class="back-link" href="./index.html"><svg width="18"
+                        height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2"
+                        aria-hidden="true">
+                        <path d="M19 12H5M11 6l-6 6 6 6" />
+                    </svg> Retour au parcours</a>
+            </article>
+
+            <aside class="article-aside">
+                <div class="aside-card">
+                    <p class="aside-title">Dans cet article</p>
+                    <nav class="toc" aria-label="Sommaire">
+                        <a href="#s1">1. Présentation</a>
+                        <a href="#s2">2. Le principe de la relocalisation</a>
+                        <a href="#s3">3. La table dynamique</a>
+                        <a href="#s4">4. Les tables REL et RELA</a>
+                        <a href="#s5">5. La relocalisation R_ARM_RELATIVE</a>
+                        <a href="#s6">6. La relocalisation R_ARM_ABS32</a>
+                        <a href="#s7">7. La relocalisation R_ARM_GLOB_DAT</a>
+                        <a href="#s8">8. Les limites du système</a>
+                        <a href="#s9">9. Vérification avec GDB</a>
+                        <a href="#s10">10. Conclusion</a>
+                    </nav>
+                </div>
+            </aside>
+
+        </div>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <p>La Fabrique du MCU · Copyright © 2024-2026</p>
+            <nav class="footer-nav" aria-label="Pied de page">
+                <a href="../mcu/index.html">Microcontrôleurs</a>
+                <a href="../rtos/index.html">Noyau Mk</a>
+                <!--a href="../electrique/index.html">Électronique</a-->
+                <a href="../loader/index.html">Loaders</a>
+                <a href="https://github.com/EmbSoft3" target="_blank"
+                    rel="noopener noreferrer">GitHub</a>
+                <a href="../contact/contact.html">Contact</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+
+</html>
