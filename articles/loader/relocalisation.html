@@ -435,15 +435,40 @@
 
                 <p>
                     Ce type est le plus simple car il n'utilise aucun symbole.
-                    L'adresse de base est ajoutée à la valeur déjà présente à
-                    l'emplacement à corriger, soit <span class="bold-strong">B +
+                    Seul l'adresse de base est ajoutée à la valeur déjà présente
+                    à
+                    l'emplacement à corriger, la formule est donc <span
+                        class="bold-strong">B +
                         A</span>.
                 </p>
                 <p>
-                    BlinkLed en contient 5, aux offsets 0x3c à 0x4c. Elles
+                    L'application BlinkLed possède 5 relocalisations de ce type
+                    (offsets 0x3c à 0x4c). Elles
                     correspondent aux pointeurs des métadonnées vers les chaînes
-                    de caractères (nom, auteur, version, description et icône).
-                    Si le mot situé à l'offset 0x3c contient la valeur X, il
+                    de caractères (nom, auteur, version, description et icône) :
+                </p>
+
+                <pre class="code">
+<span class="multi-line-comment">/* Déclaration d'un descripteur d'application */</span>
+<span class="define">K_MK_SECTION_DESCRIPTOR</span> 
+<span class="type">T_mkApplicationDynamicHeader</span> g_mkApplicationDynamicHeader =
+{
+   <span class="multi-line-comment">/* ... */</span>
+
+   <span class="multi-line-comment">/* Métadonnées de l'application */</span>
+   {
+      ( <span class="type">T_str8</span> ) <span class="string">"BlinkLed"</span>,                         <span class="multi-line-comment">/* Nom de l'application */</span>
+      ( <span class="type">T_str8</span> ) <span class="string">"Mac Lewis"</span>,                        <span class="multi-line-comment">/* Auteur de l'application */</span>
+      ( <span class="type">T_str8</span> ) <span class="string">"V1.2"</span>,                             <span class="multi-line-comment">/* Version de l'application */</span>
+      ( <span class="type">T_str8</span> ) <span class="string">"Une simple application dynamique"</span>, <span class="multi-line-comment">/* Description de l'application */</span>
+      ( <span class="type">T_str8</span> ) <span class="string">"mk_blinkLed.bmp"</span>,                  <span class="multi-line-comment">/* Nom de l'icône de l'application */</span>
+      <span class="define">K_MK_NULL</span>                                                                <span class="multi-line-comment">/* Adresse d'un bitmap */</span>
+   },
+
+   <span class="multi-line-comment">/* ... */</span>
+};
+</pre>
+                <p>Si le mot situé à l'offset 0x3c contient la valeur X, il
                     contiendra la valeur 0xC13B0000 + X après la relocalisation.
                 </p>
                 <p>
@@ -476,12 +501,50 @@
 
                 <p>
                     La relocalisation <span
-                        class="bold-strong">R_ARM_ABS32</span> ajoute à l'addend
-                    l'adresse d'un symbole, soit <span class="bold-strong">S +
-                        A</span>. Le symbole étant défini par l'application, S
-                    est égal à B + stValue. Les 5 entrées de BlinkLed corrigent
-                    l'en-tête et le descripteur de l'application :
+                        class="bold-strong">R_ARM_ABS32</span> ajoute à
+                    l'adresse d'un symbole, l'adresse de base et un addend.
+                    La formule est donc <span class="bold-strong">S + B +
+                        A</span>. L'application BlinkLed possède 5
+                    relocalisations de ce type :
                 </p>
+
+                <pre class="code">
+<span class="multi-line-comment">/* Déclaration d'un descripteur d'application */</span>
+<span class="define">K_MK_SECTION_DESCRIPTOR</span> <span class="type">T_mkApplicationDynamicHeader</span> g_mkApplicationDynamicHeader =
+{
+   <span class="multi-line-comment">/* En-tête de l'application */</span>
+   {
+      <span class="define">K_MK_DISPLAY_APPLICATION_DYNAMICHEADER_MAGICNUMBER</span>,      <span class="multi-line-comment">/* Nombre magique */</span>
+      <span class="keyword">sizeof</span> ( <span class="type">T_mkApplicationDynamicHeader</span> ),                 <span class="multi-line-comment">/* Taille de l'en-tête */</span>
+      <span class="number">0xFFFFFFFF</span>,                                              <span class="multi-line-comment">/* Réservé */</span>
+      <span class="number">1</span>,                                                       <span class="multi-line-comment">/* Version */</span>
+      &amp;g_mkApplicationDynamicHeader.<span class="field">descriptor</span>,                <span class="multi-line-comment">/* Adresse du descripteur */</span>
+      <span class="keyword">sizeof</span> ( <span class="type">T_mkApplicationDescriptor</span> ),                    <span class="multi-line-comment">/* Taille du descripteur */</span>
+      &amp;g_mkApplicationDynamicHeader.<span class="field">metadata</span>,                  <span class="multi-line-comment">/* Adresse des métadonnées de l'application */</span>
+      <span class="keyword">sizeof</span> ( <span class="type">T_mkApplicationMetadata</span> ),                      <span class="multi-line-comment">/* Taille des métadonnées */</span>
+      &amp;g_mkApplicationDynamicHeader.<span class="field">args</span>,                      <span class="multi-line-comment">/* Adresse de la structure des arguments de la ligne de commande */</span>
+      <span class="keyword">sizeof</span> ( <span class="type">T_mkApplicationCmdLineArguments</span> )               <span class="multi-line-comment">/* Taille de la structure des arguments de la ligne de commande */</span>
+   },
+
+   <span class="multi-line-comment">/* Descripteur d'application */</span>
+   {
+      <span class="define">K_MK_APPLICATION_TYPE_DYNAMIC</span> |                          <span class="multi-line-comment">/* Application dynamique */</span>
+      <span class="define">K_MK_APPLICATION_TYPE_DAEMON</span>,                            <span class="multi-line-comment">/* Application d'arrière-plan */</span>
+      <span class="define">K_MK_TYPE_FLOATING_PRIVILEGED</span>,                           <span class="multi-line-comment">/* Tâche privilégiée utilisant l'unité flottante */</span>
+      <span class="define">K_MK_FALSE</span>,                                              <span class="multi-line-comment">/* Pas d'allocation de page mémoire graphique */</span>
+      <span class="define">K_MK_FALSE</span>,                                              <span class="multi-line-comment">/* Pas d'allocation de page mémoire standard */</span>
+      g_mkStack,                                               <span class="multi-line-comment">/* Adresse de la pile */</span>
+      <span class="number">1024</span>,                                                    <span class="multi-line-comment">/* Taille de la pile (en mots 32 bits )*/</span>
+      <span class="function">main</span>,                                                    <span class="multi-line-comment">/* Point d'entrée de l'application */</span>
+      ( <span class="type">T_mkAddr</span> ) <span class="define">K_MK_NULL</span>                                   <span class="multi-line-comment">/* Argument réservé aux applications statiques (non utilisé) */</span>
+   },
+
+   <span class="multi-line-comment">/* ... */</span>
+  
+};
+</pre>
+                <p>La table ci-dessous regroupe le résultat des relocalisations
+                    :</p>
                 <div class="table-scroll-container">
                     <table>
                         <colgroup>
@@ -539,54 +602,56 @@
                         </tbody>
                     </table>
                 </div>
+                <p>L'adresse des symboles (<span
+                        class="bold-strong">stValue</span>) correspondant au
+                    descripteur, au métadonnées et aux arguments est nulle car
+                    le
+                    descripteur est situé en début de page à l'adresse 0x0.</p>
                 <p>
-                    [À VÉRIFIER : les addends 0x28, 0x3C et 0x54 sont déduits de
-                    la taille des structures. Les confirmer avec
-                    arm-none-eabi-objdump -s -j .descriptor blinkLed.elf]
-                </p>
-                <p>
-                    Le bit 0 de l'adresse de main reste positionné après la
-                    correction, l'adresse de base étant paire. L'état <span
-                        class="bold-strong">Thumb</span> est donc conservé lors
-                    du branchement.
-                </p>
-                <p>
-                    Le calcul est réalisé par la fonction <span
-                        class="bold-strong">mk_loader_elf_relocateAbs32</span> :
+                    Le calcul de cette relocalisation pour un symbole déjà
+                    résolu est le suivants :
                 </p>
                 <pre class="code">
-static void mk_loader_elf_relocateAbs32 ( T_mkELF32SymbolTableEntry* p_symbolEntry, T_mkELF32RelAEntry* p_relEntry, T_mkAddr p_offsetAddr, uint32_t p_isRela )
+<span class="keyword">static</span> <span class="type">void</span> <span class="function">mk_loader_elf_relocateAbs32</span> ( <span class="type">T_mkELF32SymbolTableEntry</span>* p_symbolEntry, <span class="type">T_mkELF32RelAEntry</span>* p_relEntry, <span class="type">T_mkAddr</span> p_offsetAddr, <span class="type">uint32_t</span> p_isRela )
 {
-uint32_t l_base = ( uint32_t ) p_offsetAddr;
-uint32_t l_sym = ( uint32_t ) p_symbolEntry->stValue;
-uint32_t* l_relocationAddr = ( T_mkAddr ) ( ( uint8_t* ) p_relEntry->rOffset + l_base );
+   <span class="type">uint32_t</span> l_base = ( <span class="type">uint32_t</span> ) p_offsetAddr;
+   <span class="type">uint32_t</span> l_sym = ( <span class="type">uint32_t</span> ) p_symbolEntry-&gt;<span class="field">stValue</span>;
+   <span class="type">uint32_t</span>* l_relocationAddr = ( <span class="type">T_mkAddr</span> ) ( ( <span class="type">uint8_t</span>* ) p_relEntry-&gt;<span class="field">rOffset</span> + l_base );
 
-if ( p_isRela != 0 )
-{
-<span class="multi-line-comment">/* RELA : S + B + A */</span>
-*l_relocationAddr = ( uint32_t ) ( ( int32_t ) l_sym + ( int32_t ) l_base + ( int32_t ) p_relEntry->rAddend );
-}
+   <span class="keyword">if</span> ( p_isRela != <span class="number">0</span> )
+   {
+      <span class="multi-line-comment">/* RELA : S + B + A */</span>
+      *l_relocationAddr = ( <span class="type">uint32_t</span> ) ( ( <span class="type">int32_t</span> ) l_sym + ( <span class="type">int32_t</span> ) l_base + ( <span class="type">int32_t</span> ) p_relEntry-&gt;<span class="field">rAddend</span> );
+   }
 
-else
-{
-<span class="multi-line-comment">/* REL : S + B + (*addr) */</span>
-*l_relocationAddr = ( uint32_t ) ( ( int32_t ) l_sym + ( int32_t ) l_base + ( int32_t ) ( *l_relocationAddr ) );
-}
+   <span class="keyword">else</span>
+   {
+      <span class="multi-line-comment">/* REL : S + B + (*addr) */</span>
+      *l_relocationAddr = ( <span class="type">uint32_t</span> ) ( ( <span class="type">int32_t</span> ) l_sym + ( <span class="type">int32_t</span> ) l_base + ( <span class="type">int32_t</span> ) ( *l_relocationAddr ) );
+   }
 
-<span class="multi-line-comment">/* Retour */</span>
-return;
+   <span class="multi-line-comment">/* Retour */</span>
+   <span class="keyword">return</span>;
 }
 </pre>
-                <div class="warning">
-                    <p class="warning-logo">⚠️</p>
-                    <p>Cette fonction ne consulte pas le champ <span
-                            class="bold-strong">stShndx</span>. Une
-                        relocalisation R_ARM_ABS32 visant un symbole non défini,
-                        par exemple un tableau global de pointeurs vers des
-                        fonctions du noyau, produit l'adresse de base au lieu de
-                        l'adresse de la fonction. Aucune erreur n'est retournée.
-                    </p>
-                </div>
+                <p>En pratique, le symbole peut ne pas être défini, le loader
+                    couple donc le comportement de cette relocalisation avec la
+                    fonction de résolution des symboles : </p>
+
+                <pre class="code">
+<span class="keyword">switch</span> ( l_relType )
+{
+    <span class="keyword">case</span> <span class="define">K_MK_LOADER_ELF32_R_ARM_ABS32</span> :
+        <span class="multi-line-comment">/* En REL, il faut lire l'addend avant qu'il soit écrasé */</span>
+        <span class="keyword">if</span> ( p_isRela == <span class="number">0</span> )
+            p_relEntry-&gt;<span class="field">rAddend</span> = *( <span class="type">int32_t</span>* ) ( ( <span class="type">uint8_t</span>* ) p_relEntry-&gt;<span class="field">rOffset</span> + ( <span class="type">uint32_t</span> ) p_elf32Parser-&gt;<span class="field">baseAddr</span> );
+        <span class="multi-line-comment">/* S + A, avec résolution si le symbole n'est pas défini */</span>
+        l_result = <span class="function">mk_loader_elf_relocateSymbol</span> ( p_elf32Parser, p_list, l_symbolEntry, p_relEntry );
+        <span class="keyword">break</span>;
+}
+</pre>
+
+
 
                 <h2 id="s7">7. La relocalisation R_ARM_GLOB_DAT</h2>
 
